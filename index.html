@@ -7,7 +7,10 @@
   <meta name="description" content="Un musée des réussites de l’humanité, de 2006 à 2046. Huit vitrines interactives à explorer avec Kernel Zombies.">
   <title>Les Archives de demain · Kernel Zombies</title>
   <link rel="stylesheet" href="musee.css">
+  <link rel="stylesheet" href="casse-site.css">
   <script src="musee.js" defer></script>
+  <script src="casse-engine.js" defer></script>
+  <script src="casse-site.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#plan">Aller au plan du musée</a>
@@ -18,6 +21,7 @@
         <a href="#visite">Visite guidée</a>
         <a href="#plan">Plan du musée</a>
         <a href="#carnet">Mon carnet</a>
+        <a class="demolition-link" href="#casse-site">Casse-site</a>
         <span class="memory" id="memoire" role="meter" aria-label="Mémoire 2046" aria-valuemin="0" aria-valuemax="100" aria-valuenow="84" hidden>MÉMOIRE 2046 : <b id="memoire-valeur">84%</b></span>
       </nav>
     </div>
@@ -52,6 +56,27 @@
         <span>2026</span><i aria-hidden="true"></i>
         <a class="period" href="#plan" data-jump-filter="avenir">Futurs possibles</a><i aria-hidden="true"></i>
         <span>2046</span>
+      </div>
+    </section>
+
+    <section class="demolition architecture corners" id="casse-site" aria-labelledby="titre-casse-site">
+      <div class="wrap demolition-inner">
+        <div class="demolition-copy">
+          <p class="kicker">Défi Capgemini · Casse-site</p>
+          <h2 id="titre-casse-site">Prière de <em>tout casser.</em></h2>
+          <p>Le musée a un bug. Pour sauver ses souvenirs, il faut démonter le site, brique par brique. Navigation, vitrines, code source : rien n’est à l’abri de votre balle.</p>
+          <div class="actions">
+            <button type="button" class="button primary" data-open-breaker hidden>Entrer en démolition</button>
+            <span class="demolition-caption">3 manches · clavier, souris ou tactile</span>
+          </div>
+          <noscript><p>Activez JavaScript pour jouer au casse-site.</p></noscript>
+        </div>
+        <div class="demolition-poster" aria-hidden="true">
+          <div class="poster-top"><span>les archives de demain.</span><span>×</span></div>
+          <div class="poster-blocks"><span>LE HALL</span><span>LES VITRINES</span><span>2046</span><span>LE FUTUR</span><span class="poster-broken">LE CODE</span><span>LES SOUVENIRS</span></div>
+          <span class="poster-trail"></span><span class="poster-ball"></span>
+          <span class="poster-paddle"></span><span class="poster-stamp">DÉMOLITION AUTORISÉE</span>
+        </div>
       </div>
     </section>
 
@@ -227,6 +252,54 @@
           <a href="#defi" class="button">Jouer au défi</a>
         </div>
       </div>
+    </div>
+  </dialog>
+
+  <dialog id="demolition-game" aria-labelledby="breaker-title" aria-describedby="breaker-description">
+    <header class="breaker-topbar">
+      <div class="breaker-brand"><span class="breaker-symbol" aria-hidden="true">◩</span><div><h2 id="breaker-title">Casse-archives</h2><p>Kernel Zombies · Défi Casse-site</p></div></div>
+      <div class="breaker-tools">
+        <button type="button" id="breaker-sound" aria-pressed="false" aria-label="Activer le son">Son : non</button>
+        <button type="button" id="breaker-pause" disabled>Pause</button>
+        <button type="button" id="breaker-close" aria-label="Fermer le jeu et revenir au musée">Quitter <span aria-hidden="true">×</span></button>
+      </div>
+    </header>
+    <div class="breaker-layout">
+      <div class="breaker-main">
+        <div class="breaker-hud" aria-label="Tableau de score">
+          <div><span>Score</span><strong id="breaker-score">000 000</strong></div>
+          <div><span>Manche</span><strong id="breaker-level">01 / 03</strong></div>
+          <div><span>Vies</span><strong id="breaker-lives" aria-label="3 vies">● ● ●</strong></div>
+          <div class="breaker-combo"><span>Combo</span><strong id="breaker-combo">×1</strong></div>
+        </div>
+        <div class="breaker-arena" id="breaker-arena">
+          <canvas id="breaker-canvas" tabindex="0" aria-label="Terrain du casse-site. Flèches gauche et droite pour la raquette. Espace pour lancer la balle ou déclencher l’onde de choc. P pour mettre en pause." aria-describedby="breaker-description"></canvas>
+          <div class="breaker-overlay" id="breaker-overlay">
+            <div class="breaker-overlay-content">
+              <p class="breaker-eyebrow" id="breaker-eyebrow">Une balle. Un site. Zéro scrupule.</p>
+              <h3 id="breaker-heading">Tout casser.<br><em>Pour mieux garder.</em></h3>
+              <p id="breaker-description">Le bug de 2046 a figé le musée. Brisez ses éléments, récupérez les souvenirs et reconstruisez les Archives de demain.</p>
+              <fieldset id="breaker-modes"><legend>Votre façon de casser</legend><label><input type="radio" name="breaker-mode" value="arcade" checked><span>Arcade<small>3 vies · ça accélère</small></span></label><label><input type="radio" name="breaker-mode" value="detente"><span>Balade<small>5 vies · raquette large</small></span></label></fieldset>
+              <button type="button" class="breaker-primary" id="breaker-action">Casser le site</button>
+              <p class="breaker-overlay-note" id="breaker-note">Déplacez la raquette avec la souris, le doigt ou les flèches.</p>
+              <a class="breaker-return" id="breaker-return" href="#casse-site" hidden>Retour au musée reconstruit</a>
+            </div>
+          </div>
+          <div class="breaker-toast" id="breaker-toast" aria-live="polite" role="status"></div>
+          <div class="breaker-effect" id="breaker-effect" hidden></div>
+        </div>
+        <div class="breaker-bottom">
+          <span class="breaker-control-hint"><kbd>←</kbd><kbd>→</kbd> Bouger <span>·</span> <kbd>Espace</kbd> Lancer / onde <span>·</span> <kbd>P</kbd> Pause</span>
+          <button type="button" class="breaker-pulse" id="breaker-pulse" disabled><span id="breaker-charge-fill"></span><span id="breaker-charge-label">Onde de choc · 0 %</span></button>
+        </div>
+        <p id="breaker-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <aside class="breaker-sidebar">
+        <div class="breaker-mission"><p class="breaker-eyebrow">Le chantier</p><h3 id="breaker-mission-title">On attaque la façade.</h3><p id="breaker-mission-text">Le titre, la navigation et les murs du musée deviennent votre terrain de jeu.</p><div class="breaker-progress"><span id="breaker-progress-fill"></span></div><p class="breaker-small" id="breaker-progress-text">Le vrai musée sert de matière première.</p></div>
+        <div class="breaker-loot"><p class="breaker-eyebrow">Attrapez ce qui tombe</p><p><b class="loot-wide">↔</b><span>Grand angle<small>Raquette élargie · 12 s</small></span></p><p><b class="loot-multi">●</b><span>Écho<small>Trois balles à la fois</small></span></p><p><b class="loot-slow">≈</b><span>Temps suspendu<small>Balles ralenties · 8 s</small></span></p></div>
+        <div class="breaker-tip"><p class="breaker-eyebrow">Le petit truc</p><p>Le bord de la raquette donne de l’angle. Enchaînez les briques pour monter le combo. L’onde de choc frappe les briques proches de la balle.</p></div>
+        <div class="breaker-record"><span>Votre record sur ce navigateur</span><strong id="breaker-best">000 000</strong><small id="breaker-storage">Records séparés pour Arcade et Balade.</small></div>
+      </aside>
     </div>
   </dialog>
 

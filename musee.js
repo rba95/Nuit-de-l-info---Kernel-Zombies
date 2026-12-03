@@ -1010,6 +1010,7 @@ function startMuseum({ periode, vitrines }) {
 
   /* Le hall se fige lorsqu’il quitte l’écran ou que la vitrine est ouverte. */
   const heroCanvas = $("#noeud");
+  const demolitionDialog = $("#demolition-game");
   let visible = true;
   let yaw = 0;
   let pitch = 0;
@@ -1023,7 +1024,7 @@ function startMuseum({ periode, vitrines }) {
   }
   function animateHall(now) {
     heroFrame = 0;
-    if (!visible || reducedMotion.matches || dialog.open || document.hidden) return;
+    if (!visible || reducedMotion.matches || dialog.open || demolitionDialog?.open || document.hidden) return;
     if (now - lastFrame >= 31) {
       lastFrame = now;
       turn += .0045;
@@ -1034,7 +1035,7 @@ function startMuseum({ periode, vitrines }) {
     heroFrame = requestAnimationFrame(animateHall);
   }
   function wakeHall() {
-    if (!heroFrame && visible && !reducedMotion.matches && !dialog.open && !document.hidden) {
+    if (!heroFrame && visible && !reducedMotion.matches && !dialog.open && !demolitionDialog?.open && !document.hidden) {
       heroFrame = requestAnimationFrame(animateHall);
     }
   }
@@ -1061,6 +1062,7 @@ function startMuseum({ periode, vitrines }) {
     wakeHall();
   });
   dialog.addEventListener("close", wakeHall);
+  demolitionDialog?.addEventListener("close", wakeHall);
   document.addEventListener("visibilitychange", wakeHall);
   const observer = new ResizeObserver(() => {
     paintHall();

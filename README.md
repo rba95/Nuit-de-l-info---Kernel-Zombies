@@ -6,7 +6,7 @@ Le hall présente le nœud de mémoire, une sculpture calculée dans Canvas. Les
 
 ## Ouvrir le musée
 
-Placez `index.html`, `musee.css` et `musee.js` dans le même dossier. Dans le projet Windows, ouvrez `C:\NuitInfo\index.html` dans le navigateur. Les illustrations, animations, filtres, cartels et le défi fonctionnent à cette adresse, y compris hors connexion. Le catalogue est intégré au document. Les liens vers les sources historiques s’ouvrent sur le Web.
+Conservez `index.html`, `musee.css`, `musee.js`, `casse-site.css`, `casse-engine.js` et `casse-site.js` dans le même dossier. Dans le projet Windows, ouvrez `C:\NuitInfo\index.html` dans le navigateur. Les illustrations, animations, filtres, cartels et les jeux fonctionnent à cette adresse, y compris hors connexion. Le catalogue est intégré au document. Les liens vers les sources historiques s’ouvrent sur le Web.
 
 ## Démarrer l’API locale
 
@@ -30,7 +30,53 @@ Ouvrez **http://127.0.0.1:5173/**. Sur cette adresse, le site charge le catalogu
 curl http://127.0.0.1:5173/api/vitrines/2
 ```
 
-Les réponses sont en JSON. Une salle inconnue renvoie un statut `400`. Une vitrine inconnue renvoie `404`. Le serveur écoute sur la boucle locale. Il suffit de publier les trois fichiers frontaux pour retrouver la version statique sur GitHub Pages.
+Les réponses sont en JSON. Une salle inconnue renvoie un statut `400`. Une vitrine inconnue renvoie `404`. Le serveur écoute sur la boucle locale. Il suffit de publier les six fichiers frontaux pour retrouver le musée et son casse-site sur GitHub Pages, sans serveur Node en production.
+
+## Défi Capgemini : Casse-site
+
+**Casse-archives** transforme le musée en casse-briques. Le visiteur démonte une miniature du site pour effacer le bug de 2046, puis voit les huit archives se reconstruire à la victoire. Le jeu est accessible depuis **Casse-site** dans la navigation, puis **Entrer en démolition**. Il utilise le catalogue intégré et les éléments de la page, sans service externe.
+
+Accès direct à l’écran de jeu en local : **http://127.0.0.1:5173/#casse-site-jouer**. Pour la restitution, ajoutez `#casse-site-jouer` à l’URL du défi national **après déploiement de cette branche**. Un push GitHub ne garantit pas à lui seul que cette branche est publiée : le déploiement du site national doit bien inclure les six fichiers frontaux de cette version.
+
+### Ce qu’on casse
+
+1. **La façade** : marque, titre, navigation et pied de page sont lus dans le DOM du musée.
+2. **Les vitrines** : les huit objets du catalogue, leurs dates, leurs salles et leur nature deviennent des briques.
+3. **Le code source** : les noms de balises et identifiants des éléments de la page forment le dernier mur. Le bug final résiste à cinq impacts.
+
+Les briques sont des représentations des éléments du site dans le terrain de jeu. Le musée, les sources et le carnet restent disponibles après la partie.
+
+### Commandes et mécaniques
+
+| Action | Commande |
+| --- | --- |
+| Déplacer la raquette | Souris, glissement tactile, flèches gauche/droite, Q/A et D |
+| Lancer une balle | Bouton de lancement ou Espace |
+| Déclencher l’onde de choc | Espace ou bouton de l’onde quand la charge atteint 100 % |
+| Mettre en pause / reprendre | P ou bouton Pause/Reprendre |
+| Revenir au musée | Quitter ou Échap ; la partie est conservée en pause pendant cette visite |
+| Activer les sons de synthèse | Son : non / oui, désactivés par défaut |
+
+Les séries de quatre briques font monter le multiplicateur, jusqu’à ×5. Une brique détruite charge l’onde de 13 points. L’onde efface les quatre briques les plus proches de la balle, sans se recharger elle-même. La charge traverse les manches. Chaque manche terminée rapporte 250 points par vie restante.
+
+Toutes les cinq briques, un bonus tombe : **Grand angle** élargit la raquette pendant 12 secondes, **Écho** donne jusqu’à trois balles, **Temps suspendu** ralentit les balles pendant 8 secondes. Attrapez-les avec la raquette. Une vie n’est perdue que quand la dernière balle sort du terrain.
+
+**Arcade** propose trois vies et une vitesse croissante. **Balade** propose cinq vies, une raquette plus grande et une vitesse réduite. Les records sont séparés par mode et enregistrés dans le navigateur quand le stockage est disponible. La partie se met en pause en quittant l’onglet. La réduction des mouvements désactive les particules, les traînées et les secousses ; le déplacement de la balle reste nécessaire au jeu.
+
+### Présentation en cinq minutes
+
+- **0:00–0:40** : partir du hall du défi national, ouvrir Casse-site et expliquer « démolir pour sauvegarder les souvenirs ».
+- **0:40–3:30** : jouer, montrer les éléments du vrai musée devenus des briques, un bonus et l’onde de choc. Utiliser Balade pour une démonstration plus confortable.
+- **3:30–4:30** : montrer la couche de code, la reconstruction si la partie est gagnée, puis revenir au musée.
+- **4:30–5:00** : rappeler les commandes tactiles/clavier, les deux modes et le fonctionnement statique sans dépendance.
+
+### Vérification du moteur
+
+```sh
+node --test tests/casse-engine.test.js
+```
+
+Les tests couvrent les trois manches et leur source, les collisions rapides, l’angle de la raquette, les vies et la multiballe, la pause, les bonus, l’onde et le redimensionnement. Ils ne remplacent pas une vérification visuelle et tactile dans un navigateur.
 
 ## Visiter au clavier
 
@@ -48,6 +94,10 @@ La mémoire 2046 commence à **84 %** et baisse doucement quand la page est inac
 | `index.html` | Sections de l’exposition, cartels de secours et catalogue JSON |
 | `musee.css` | Grille architecturale, repères, mise en page et adaptation mobile |
 | `musee.js` | Sculpture et objets Canvas, mémoire, navigation, carnet et quiz |
+| `casse-site.css` | Entrée du casse-site, terrain plein écran et adaptation mobile |
+| `casse-engine.js` | Physique, collisions, manches, score, vies et bonus du casse-site |
+| `casse-site.js` | Intégration DOM, affichage Canvas, commandes, sons et records locaux |
+| `tests/casse-engine.test.js` | Tests du moteur avec la bibliothèque standard de Node.js |
 | `server.js` | Serveur HTTP et API avec la bibliothèque standard de Node.js |
 
 Pour retoucher un cartel, éditez l’entrée correspondante du bloc `catalogue` dans `index.html` et son texte de secours dans `<noscript>`. Les liens historiques se trouvent dans chaque cartel.
