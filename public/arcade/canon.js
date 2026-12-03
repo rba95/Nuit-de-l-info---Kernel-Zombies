@@ -11,6 +11,7 @@
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const hash = "#casse-site-jouer";
+  const museumPage = start.hasAttribute("data-museum-page");
   const key = "kernel-zombies.canon.surface.v1";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let game, frame = 0, record = 0;
@@ -380,7 +381,9 @@
     document.documentElement.classList.add("canon-active");
     layer.hidden=false; layer.classList.remove("fire-mode"); weapon.setAttribute("aria-pressed","false");
     feedback.textContent="Cliquez pour tirer. Flèches pour viser, Espace pour tirer, L pour le laser.";
-    history.replaceState(history.state,"",hash); window.scrollTo({top:0,behavior:"instant"});
+    if (!museumPage) {
+      history.replaceState(history.state,"",hash); window.scrollTo({top:0,behavior:"instant"});
+    }
     canvas.focus({preventScroll:true}); resize(); hud();
   }
   function leave() {
@@ -389,7 +392,7 @@
     saveRecord(); stopFiring(); clearTimeout(finishTimer); cancelAnimationFrame(frame); frame=0; game=null;
     document.documentElement.classList.remove("canon-active","canon-cleared","canon-blank");
     layer.hidden=true;
-    if(location.hash===hash) history.replaceState(history.state,"","#casse-site");
+    if(!museumPage && location.hash===hash) history.replaceState(history.state,"","#casse-site");
     window.scrollTo({top:y,behavior:"instant"}); start.focus({preventScroll:true});
   }
   canvas.addEventListener("pointerdown",e=>{
@@ -438,9 +441,10 @@
   window.addEventListener("blur",stopFiring);
   document.addEventListener("visibilitychange",()=>{if(document.hidden){stopFiring();saveRecord();}});
   window.addEventListener("pagehide",saveRecord);
-  window.addEventListener("hashchange",()=>{if(location.hash===hash)enter();else leave();});
+  window.addEventListener("hashchange",()=>{if(!museumPage && location.hash===hash)enter();else leave();});
+  if(museumPage)window.addEventListener("popstate",leave);
   start.hidden=false; start.addEventListener("click",enter); stop.addEventListener("click",leave);
-  if(location.hash===hash)enter();
+  if(!museumPage && location.hash===hash)enter();
   const poster = byId("canon-poster");
   if (poster) new ResizeObserver(() => {
     const w = poster.clientWidth, h = poster.clientHeight;

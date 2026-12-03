@@ -11,6 +11,7 @@ const files = new Map([
   ["/musee.css", ["musee.css", "text/css; charset=utf-8"]],
   ["/musee.js", ["musee.js", "text/javascript; charset=utf-8"]],
   ["/casse-site.css", ["casse-site.css", "text/css; charset=utf-8"]],
+  ["/canon.css", ["canon.css", "text/css; charset=utf-8"]],
   ["/casse-engine.js", ["casse-engine.js", "text/javascript; charset=utf-8"]],
   ["/casse-site.js", ["casse-site.js", "text/javascript; charset=utf-8"]],
   ["/canon.js", ["canon.js", "text/javascript; charset=utf-8"]]
@@ -33,7 +34,7 @@ function json(request, response, status, data, headers) {
 }
 
 async function readCatalogue() {
-  const page = await readFile(join(__dirname, "index.html"), "utf8");
+  const page = await readFile(join(__dirname, "public", "arcade", "index.html"), "utf8");
   const block = page.match(/<script type="application\/json" id="catalogue">\s*([\s\S]*?)<\/script>/);
   if (!block) throw new Error("Catalogue introuvable dans index.html");
   return JSON.parse(block[1]);
@@ -48,7 +49,7 @@ async function handle(request, response) {
   const route = url.pathname;
   if (files.has(route)) {
     const [file, type] = files.get(route);
-    let content = await readFile(join(__dirname, file), "utf8");
+    let content = await readFile(join(__dirname, "public", "arcade", file), "utf8");
     if (file === "index.html") {
       content = content.replace("<body>", '<body data-api="/api/vitrines">');
     }

@@ -1,30 +1,6 @@
+@import url('canon.css');
 /* Le chantier reprend le vert acide et les cartels du musée. */
 .demolition-link { color: var(--lime); }
-html.canon-active { scroll-behavior: auto; }
-.canon-active .masthead { position: relative; }
-#canon-layer { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; }
-#canon-view { width: 100%; height: 100%; pointer-events: auto; cursor: none; touch-action: none; outline: 0; }
-.canon-scroll { display: flex; align-items: center; gap: .75rem; font-size: .78rem; color: var(--muted); margin: .4rem 0; }
-.canon-scroll input { flex: 1; accent-color: var(--lavender); min-width: 0; }
-#canon-layer.fire-mode .canon-counts strong { color: #ffb078; }
-html.canon-cleared #canon-layer { background: white; }
-html.canon-blank { overflow: hidden; background: white; }
-.canon-blank #canon-console { visibility: hidden; }
-html.canon-blank #canon-view { cursor: none; }
-#canon-console { position: absolute; right: max(1rem,env(safe-area-inset-right)); bottom: max(1rem,env(safe-area-inset-bottom)); width: min(25rem, 55%); border: 1px solid #867c91; border-top: 3px solid var(--lime); border-radius: .6rem; padding: .85rem 1rem; background: #1b1924f5; box-shadow: 0 4px 24px #100e1680; pointer-events: auto; cursor: default; }
-.canon-counts, .canon-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem .8rem; }
-.canon-counts { font: .83rem var(--mono); color: var(--muted); }
-.canon-counts strong { color: var(--lime); font-size: 1.15rem; }
-#canon-feedback { margin-block: .4rem; font-size: .88rem; line-height: 1.35; }
-.canon-actions { gap: .4rem; }
-.canon-actions button { padding: .4rem .65rem; min-height: 36px; border-radius: .35rem; background: #312e3b; color: var(--ink); border: 1px solid #716b7d; cursor: pointer; }
-#canon-weapon[aria-pressed="true"] { color: #291610; background: #ffb078; }
-@media (max-width: 610px) {
-  #canon-console { bottom: max(.45rem,env(safe-area-inset-bottom)); right: .4rem; width: min(76%, 21rem); padding: .5rem; }
-  .canon-actions button { font-size: .8rem; padding: .3rem .45rem; }
-  .canon-counts { font-size: .72rem; gap: .35rem; }
-  #canon-feedback { font-size: .8rem; }
-}
 .demolition { border-bottom: 1px solid var(--line); padding-block: clamp(2.5rem, 6vw, 6rem); }
 .demolition-inner { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 6vw, 7rem); align-items: center; }
 .demolition-copy h2 { font: 400 clamp(2.8rem, 5.3vw, 6.3rem)/.98 var(--serif); letter-spacing: -.045em; margin: .3em 0; max-width: 10ch; }
