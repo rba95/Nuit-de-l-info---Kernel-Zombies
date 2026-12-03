@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/mcp.mjs": { "includeFiles": "index.html" },
+    "api/museum.js": { "includeFiles": "index.html" }
+  },
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/api/vitrines", "destination": "/api/museum" },
+    { "source": "/api/vitrines/:id", "destination": "/api/museum?vitrine=:id" }
+  ]
+}

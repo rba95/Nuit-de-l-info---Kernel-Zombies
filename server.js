@@ -35,19 +35,31 @@ async function readCatalogue() {
   return JSON.parse(block[1]);
 }
 
-async function handle(request, response) {
+async function listExhibits(salle) {
+  const catalogue = await readCatalogue();
+  const vitrines = salle ? catalogue.vitrines.filter((exhibit) => exhibit.salle === salle) : catalogue.vitrines;
+  return { periode: catalogue.periode, total: vitrines.length, vitrines };
+}
+
+async function findExhibit(id) {
+  const catalogue = await readCatalogue();
+  return catalogue.vitrines.find((exhibit) => exhibit.id === id);
+}
+
+async function readMuseumPage() {
+  const content = await readFile(join(__dirname, "index.html"), "utf8");
+  return content.replace("<body>", '<body data-api="/api/vitrines">');
+}
+
+async function handle(request, response, url) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     json(request, response, 405, { erreur: "Méthode non autorisée." }, { Allow: "GET, HEAD" });
     return;
   }
-  const url = new URL(request.url, "http://127.0.0.1");
   const route = url.pathname;
   if (files.has(route)) {
     const [file, type] = files.get(route);
-    let content = await readFile(join(__dirname, file), "utf8");
-    if (file === "index.html") {
-      content = content.replace("<body>", '<body data-api="/api/vitrines">');
-    }
+    const content = file === "index.html" ? await readMuseumPage() : await readFile(join(__dirname, file), "utf8");
     send(request, response, 200, type, content);
     return;
   }
@@ -57,15 +69,12 @@ async function handle(request, response) {
       json(request, response, 400, { erreur: "Salle inconnue.", salles: [...allowedRooms] });
       return;
     }
-    const catalogue = await readCatalogue();
-    const vitrines = salle ? catalogue.vitrines.filter((exhibit) => exhibit.salle === salle) : catalogue.vitrines;
-    json(request, response, 200, { periode: catalogue.periode, total: vitrines.length, vitrines });
+    json(request, response, 200, await listExhibits(salle));
     return;
   }
   const exhibit = /^\/api\/vitrines\/(\d+)$/.exec(route);
   if (exhibit) {
-    const catalogue = await readCatalogue();
-    const found = catalogue.vitrines.find(({ id }) => id === Number(exhibit[1]));
+    const found = await findExhibit(Number(exhibit[1]));
     if (found) {
       json(request, response, 200, found);
       return;
@@ -74,13 +83,18 @@ async function handle(request, response) {
   json(request, response, 404, { erreur: "Adresse inconnue." });
 }
 
-const server = http.createServer((request, response) => {
-  handle(request, response).catch((error) => {
+function serveMuseum(request, response, url = new URL(request.url, "http://127.0.0.1")) {
+  return handle(request, response, url).catch((error) => {
     console.error(error.message);
     json(request, response, 500, { erreur: "Le musée ne peut pas répondre pour le moment." });
   });
-});
+}
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Les Archives de demain · http://127.0.0.1:${server.address().port}/`);
-});
+if (require.main === module) {
+  const server = http.createServer(serveMuseum);
+  server.listen(port, "127.0.0.1", () => {
+    console.log(`Les Archives de demain · http://127.0.0.1:${server.address().port}/`);
+  });
+}
+
+module.exports = { findExhibit, listExhibits, readMuseumPage, serveMuseum };

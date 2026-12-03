@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "musee-kernel-zombies": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/mcp.mjs"]
+    },
+    "musee-kernel-zombies-distant": {
+      "type": "http",
+      "url": "https://kernel-zombies-museum.vercel.app/mcp"
+    }
+  }
+}

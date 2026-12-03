@@ -32,6 +32,58 @@ curl http://127.0.0.1:5173/api/vitrines/2
 
 Les réponses sont en JSON. Une salle inconnue renvoie un statut `400`. Une vitrine inconnue renvoie `404`. Le serveur écoute sur la boucle locale. Il suffit de publier les trois fichiers frontaux pour retrouver la version statique sur GitHub Pages.
 
+## Interroger le musée avec un assistant MCP
+
+Avec Node.js 20 ou plus récent, installez les dépendances puis démarrez le site et son API locale depuis la racine du dépôt.
+
+```sh
+npm ci
+npm start
+```
+
+Gardez ce terminal ouvert. L’éditeur lance lui-même le serveur MCP via `node mcp.mjs` et communique avec lui sur les entrées et sorties standard. Les outils lisent les routes du musée sur `http://127.0.0.1:5173/`. Si vous modifiez le port de l’API, renseignez `MUSEUM_URL` dans le champ `env` de la configuration MCP.
+
+### VS Code
+
+Ouvrez la racine du dépôt dans VS Code. La configuration est fournie dans `.vscode/mcp.json`. Lancez le serveur `musee-kernel-zombies` depuis **MCP: List Servers**, puis ouvrez le chat Copilot en mode Agent et activez les outils du musée.
+
+### Cursor
+
+Dans la racine du dépôt, créez `.cursor/mcp.json` avec la configuration suivante. Remplacez le chemin par celui de votre copie du dépôt.
+
+```json
+{
+  "mcpServers": {
+    "musee-kernel-zombies": {
+      "command": "node",
+      "args": ["C:/chemin/vers/le/depot/mcp.mjs"]
+    }
+  }
+}
+```
+
+| Outil | Exemple d’appel |
+| --- | --- |
+| `lister_salles` | `{}` |
+| `rechercher_objets` | `{"mots_cles":"James Webb","salle":"sciences"}` |
+| `consulter_objet` | `{"id":2}` |
+
+Dans le chat, essayez « Avec les outils du musée, liste les salles, puis retrouve James Webb et donne-moi la source et le lien de sa vitrine. »
+
+## Déployer sur Vercel
+
+Depuis la racine du dépôt, lancez `npx vercel deploy` pour une prévisualisation. Le dépôt peut également être importé dans Vercel par son propriétaire. La configuration du build et des routes est dans `vercel.json`.
+
+| Adresse | Utilisation |
+| --- | --- |
+| `https://kernel-zombies-museum.vercel.app/` | Musée |
+| `https://kernel-zombies-museum.vercel.app/api/vitrines` | Catalogue |
+| `https://kernel-zombies-museum.vercel.app/mcp` | Serveur MCP distant en Streamable HTTP |
+
+Le MCP distant expose les trois outils en lecture seule. Dans VS Code, démarrez `musee-kernel-zombies-distant` depuis **MCP: List Servers**. Dans Cursor, ajoutez le serveur en renseignant l’adresse MCP ci-dessus.
+
+Le site et le MCP peuvent être testés sans compte Vercel depuis une URL publique. Si une prévisualisation est protégée par Vercel, utilisez l’URL publique de production pour le jury. Le serveur utilise le domaine de déploiement pour les liens de vitrines. La variable facultative `MUSEUM_PUBLIC_URL` permet d’utiliser un domaine différent.
+
 ## Visiter au clavier
 
 - **Tab** et **Entrée** permettent de choisir une vitrine et d’utiliser les commandes.
