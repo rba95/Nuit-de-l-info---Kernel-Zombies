@@ -53,9 +53,33 @@ Démarrez le musée avec `npm run dev`. Dans VS Code, ouvrez le dossier du dép�
 | `rechercher_objets` | `{"mots_cles":"James Webb","salle":"cosmos"}` |
 | `consulter_objet` | `{"id":"webb"}` |
 
-Le serveur MCP HTTP est disponible sur `/mcp`, y compris dans un déploiement Vercel de cette branche. Pour le tester dans VS Code ou Cursor, ajoutez l’URL complète du musée suivie de `/mcp` comme serveur Streamable HTTP. L’entrée distante déjà fournie pointe vers la version publique précédente jusqu’à son prochain déploiement.
+Le serveur MCP HTTP est disponible sur `/mcp`. Dans VS Code, l’entrée `musee-kernel-zombies-distant` pointe vers le [serveur MCP public](https://kernel-zombies-museum.vercel.app/mcp). Dans Cursor, ajoutez cette URL comme serveur Streamable HTTP.
 
 Dans le chat, essayez « Avec les outils du musée, liste les salles, puis retrouve James Webb et donne-moi la source et le lien de sa vitrine. »
+
+## Déployer sur Vercel
+
+Depuis la racine du dépôt, sur la branche à publier, lancez les commandes suivantes. Vous pouvez déployer les fichiers locaux depuis votre compte Vercel sans connecter le dépôt GitHub.
+
+```sh
+npm ci
+npm run build
+npx vercel login
+npx vercel link --project kernel-zombies-museum
+npx vercel deploy
+```
+
+Sélectionnez le projet existant si vous y avez accès. Pour déployer sur votre propre compte, remplacez `kernel-zombies-museum` par le nom de votre projet. Le premier déploiement d’un nouveau projet est publié en production. Sur un projet existant, `npx vercel deploy` crée une prévisualisation.
+
+Sur l’URL renvoyée par Vercel, ouvrez le musée à la racine et vérifiez que `/api/vitrines/webb` renvoie la fiche de James Webb. Dans VS Code, remplacez l’adresse de `musee-kernel-zombies-distant` dans `.vscode/mcp.json` par l’URL du déploiement suivie de `/mcp`, puis testez les trois outils.
+
+Une fois la prévisualisation vérifiée, publiez sur le domaine de production du projet.
+
+```sh
+npx vercel deploy --prod
+```
+
+Pour le jury, partagez le [musée](https://kernel-zombies-museum.vercel.app/) et le [serveur MCP](https://kernel-zombies-museum.vercel.app/mcp). Vérifiez l’accès au musée en navigation privée et l’accès à l’endpoint depuis un client MCP, avec les mêmes URL que celles que vous enverrez.
 
 ## Modifier le projet
 
