@@ -1,12 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod/v4";
 
-const roomNames = {
-  sciences: "Sciences",
-  planete: "Planète",
-  avenir: "Futurs possibles"
-};
 const readOnly = { readOnlyHint: true };
+
+function exhibitRoom(piece) {
+  return piece.fiction ? "avenir" : piece.room;
+}
 
 function normalizeText(text) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -38,18 +37,15 @@ export function createServer({ museumUrl, listExhibits, findExhibit }) {
     inputSchema: z.object({}),
     annotations: readOnly
   }, withMuseumData(async () => {
-    const { periode, vitrines } = await listExhibits();
+    const { periode, salles, vitrines } = await listExhibits();
     const counts = new Map();
-    for (const { salle } of vitrines) {
+    for (const piece of vitrines) {
+      const salle = exhibitRoom(piece);
       counts.set(salle, (counts.get(salle) ?? 0) + 1);
     }
     return {
       periode,
-      salles: [...counts].map(([id, nombreVitrines]) => ({
-        id,
-        nom: roomNames[id] ?? id,
-        nombreVitrines
-      }))
+      salles: salles.map(({ id, nom }) => ({ id, nom, nombreVitrines: counts.get(id) ?? 0 }))
     };
   }));
 
@@ -58,22 +54,32 @@ export function createServer({ museumUrl, listExhibits, findExhibit }) {
     inputSchema: z.object({
       mots_cles: z.string().trim().min(1).max(120).optional()
         .describe("Mots du titre, du cartel, du thème ou de l’année, par exemple James Webb ou 2046."),
-      salle: z.enum(["sciences", "planete", "avenir"]).optional()
+      salle: z.string().trim().min(1).max(32).optional()
         .describe("Identifiant de salle renvoyé par lister_salles.")
     }),
     annotations: readOnly
   }, withMuseumData(async ({ mots_cles, salle }) => {
-    const { vitrines } = await listExhibits(salle);
+    const { vitrines, salles } = await listExhibits();
+    const roomNames = new Map(salles.map(({ id, nom }) => [id, nom]));
+    if (salle && !roomNames.has(salle)) throw new Error(`Salle inconnue : ${salle}.`);
     const terms = mots_cles ? normalizeText(mots_cles).match(/[\p{L}\p{N}]+/gu) ?? [] : [];
     if (mots_cles && terms.length === 0) throw new Error("Saisissez au moins un mot-clé.");
 
     const objets = vitrines.filter((exhibit) => {
-      const { titre, objet, annee, nature, resume, complement, legende } = exhibit;
-      const text = normalizeText([titre, objet, annee, nature, resume, complement, legende,
-        roomNames[exhibit.salle]].join(" "));
+      const room = exhibitRoom(exhibit);
+      if (salle && room !== salle) return false;
+      const { title, year, text: summary, complement, vitrine } = exhibit;
+      const text = normalizeText([title, year, summary, complement, vitrine?.objet, vitrine?.legende,
+        roomNames.get(room)].join(" "));
       return terms.every((term) => text.includes(term));
-    }).map(({ id, titre, annee, salle, nature, resume }) => ({
-      id, titre, annee, salle, nature, resume, lien: linkToExhibit(id)
+    }).map((piece) => ({
+      id: piece.id,
+      titre: piece.title,
+      annee: piece.year,
+      salle: exhibitRoom(piece),
+      nature: piece.fiction ? "Fiction" : "Archive réelle",
+      resume: piece.text,
+      lien: linkToExhibit(piece.id)
     }));
 
     return { total: objets.length, objets };
@@ -82,7 +88,7 @@ export function createServer({ museumUrl, listExhibits, findExhibit }) {
   server.registerTool("consulter_objet", {
     description: "Ouvre la fiche complète d’un objet, avec son statut d’archive ou de fiction, ses sources et son lien de visite.",
     inputSchema: z.object({
-      id: z.number().int().nonnegative().describe("Identifiant numérique obtenu avec rechercher_objets.")
+      id: z.string().regex(/^[a-z0-9-]+$/).max(100).describe("Identifiant obtenu avec rechercher_objets, par exemple webb.")
     }),
     annotations: readOnly
   }, withMuseumData(async ({ id }) => {
