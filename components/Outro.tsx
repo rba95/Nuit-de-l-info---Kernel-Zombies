@@ -1,16 +1,17 @@
+import Link from "next/link";
 import Split from "./Split";
 
 export default function Outro() {
   return (
-    <footer className="outro">
-      <p className="mono">Sortie du musée</p>
+    <footer className="outro corners">
+      <p className="kicker">Sortie du musée</p>
       <p className="outro-big" data-split>
         <Split text="L’avenir est une" /> <em>pièce manquante.</em>
       </p>
       <div className="outro-foot mono">
-        <span>Nuit de l’Info 2026 · 20ᵉ édition</span>
-        <span>Archives : faits sourcés · Images : Wikimedia Commons, crédits sur chaque pièce · 2046 : fiction prospective</span>
-        <a href="#contenu">Revenir en haut ↑</a>
+        <span>Kernel Zombies · Nuit de l’Info 2026</span>
+        <span>Archives sourcées · images Wikimedia Commons · 2046 : fiction prospective</span>
+        <Link href="/#hall">Retour au hall ↑</Link>
       </div>
     </footer>
   );

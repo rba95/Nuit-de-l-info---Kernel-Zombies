@@ -1,3 +1,5 @@
+import type { SceneName } from "./scenes";
+
 export type RoomId = "cosmos" | "vivant" | "numerique" | "matiere" | "planete";
 
 export type Room = {
@@ -50,7 +52,7 @@ export const rooms: Room[] = [
     tagline: "Regarder plus loin",
     intro:
       "Des robots sur Mars, une comète apprivoisée, un trou noir photographié : vingt ans où l’humanité a vu l’Univers comme jamais.",
-    color: "#8b7bff",
+    color: "#b48cff",
   },
   {
     id: "vivant",
@@ -59,7 +61,7 @@ export const rooms: Room[] = [
     tagline: "Comprendre et soigner",
     intro:
       "Reprogrammer une cellule, corriger un gène, prédire la forme d’une protéine : la biologie est devenue une science de l’ingénieur.",
-    color: "#ff6b8b",
+    color: "#ff9fc4",
   },
   {
     id: "numerique",
@@ -68,7 +70,7 @@ export const rooms: Room[] = [
     tagline: "Calculer, connecter, apprendre",
     intro:
       "Le smartphone, l’ordinateur à 35 dollars, les machines qui apprennent, les premiers qubits : l’informatique a changé d’échelle.",
-    color: "#39e6d0",
+    color: "#78edff",
   },
   {
     id: "matiere",
@@ -77,7 +79,7 @@ export const rooms: Room[] = [
     tagline: "Sonder l’infiniment petit",
     intro:
       "Du boson de Higgs au graphène, de la LED bleue à la fusion : comprendre la matière pour mieux produire et stocker l’énergie.",
-    color: "#ffb43a",
+    color: "#ffc981",
   },
   {
     id: "planete",
@@ -86,12 +88,21 @@ export const rooms: Room[] = [
     tagline: "Habiter la Terre autrement",
     intro:
       "Des accords qui protègent l’ozone et l’océan, des fusées qui reviennent se poser, un avion solaire qui fait le tour du monde.",
-    color: "#a6e85a",
+    color: "#86f4b9",
   },
 ];
 
 export const items: Item[] = [
   /* ——— Porte A · Cosmos ——— */
+  {
+    id: "stardust",
+    year: 2006,
+    room: "cosmos",
+    title: "Les poussières de Wild 2",
+    text: "En janvier 2006, la capsule de Stardust rapporte sur Terre des grains recueillis près de la comète Wild 2.",
+    why: "Un échantillon conservé sur Terre peut être étudié de nouveau, avec des instruments qui n’existaient pas au départ de la sonde.",
+    source: { href: "https://science.nasa.gov/mission/stardust/", label: "NASA" },
+  },
   {
     id: "pluton",
     year: 2006,
@@ -565,3 +576,73 @@ export const itemsSorted = [...items].sort((a, b) => a.year - b.year);
 export const itemsOf = (id: RoomId) => itemsSorted.filter((i) => i.room === id);
 export const creationsOf = (id: RoomId) => creations.filter((c) => c.room === id);
 export const YEARS = Array.from({ length: 21 }, (_, i) => 2006 + i);
+
+/* ——— Vitrines animées (scènes Canvas de Rayane) ——— */
+export type Vitrine = {
+  scene: SceneName;
+  objet: string;
+  question?: string;
+  complement?: string;
+  geste: string;
+  legende: string;
+  etapes: [string, string, string];
+};
+
+export const vitrines: Record<string, Vitrine> = {
+  stardust: { scene: "stardust", objet: "Grain cométaire", question: "Pourquoi conserver ces grains ?", complement: "Un échantillon conservé sur Terre peut être étudié de nouveau, avec des instruments que personne n’avait encore inventés au départ de la sonde.", geste: "Capturer un grain", legende: "Le grain ralentit dans l’aérogel et laisse une trace qui permet de le retrouver.", etapes: ["Approche", "Capture", "Trace du grain"] },
+  paris: { scene: "paris", objet: "Feuillet diplomatique", geste: "Réunir les engagements", legende: "Les trajectoires convergent vers un objectif commun. Sa mise en œuvre dépend des politiques menées.", etapes: ["Négociations", "Convergence", "Objectif commun"] },
+  "solar-impulse": { scene: "solar", objet: "Avion solaire", question: "Comment voler après le coucher du soleil ?", complement: "Le jour, les cellules solaires fournissent aussi de quoi charger les batteries. L’énergie stockée permet à l’avion de poursuivre son vol la nuit.", geste: "Passer du jour à la nuit", legende: "Le soleil alimente les moteurs et charge les batteries. La nuit, les réserves prennent le relais.", etapes: ["Ensoleillement", "Recharge", "Vol sur batterie"] },
+  "trou-noir": { scene: "blackHole", objet: "Réseau de radiotélescopes", question: "Comment observer quelque chose d’aussi petit dans le ciel ?", complement: "Les équipes synchronisent des radiotélescopes éloignés les uns des autres, puis combinent leurs mesures. La distance entre les instruments permet de distinguer de très fins détails.", geste: "Combiner les observations", legende: "Les astronomes combinent les signaux des radiotélescopes pour reconstruire une image à haute résolution.", etapes: ["Mesures radio", "Combinaison", "Anneau lumineux"] },
+  webb: { scene: "webb", objet: "Miroir segmenté", geste: "Aligner les miroirs", legende: "Les dix-huit segments travaillent ensemble pour former une seule image.", etapes: ["Segments séparés", "Alignement", "Image au foyer"] },
+  passeport: { scene: "repair", objet: "Étiquette de réparation", geste: "Réparer la bouilloire", legende: "Le passeport identifie la pièce défaillante. Une pièce compatible prend sa place.", etapes: ["Diagnostic", "Pièce compatible", "Pièce remplacée"] },
+  pluie: { scene: "garden", objet: "Coupe du jardin", geste: "Faire tomber la pluie", legende: "Le creux recueille le ruissellement. L’eau traverse ensuite les couches du sol.", etapes: ["Averse", "Rétention", "Infiltration"] },
+  refuges: { scene: "refuge", objet: "Carte pliée", geste: "Trouver un refuge", legende: "Le trajet relie le domicile à la bibliothèque, un lieu frais accessible dans ce quartier fictif.", etapes: ["Départ du domicile", "Trajet à pied", "Arrivée à la bibliothèque"] },
+};
+
+/** Une pièce du musée, réelle ou imaginée : format commun aux vitrines, au carnet, au quiz et à l’API. */
+export type Piece = {
+  id: string;
+  year: number;
+  room: RoomId;
+  fiction: boolean;
+  title: string;
+  text: string;
+  question: string;
+  complement: string;
+  source?: { href: string; label: string };
+  img?: Img;
+  vitrine?: Vitrine;
+};
+
+export const pieces: Piece[] = [
+  ...itemsSorted.map((i) => ({
+    id: i.id,
+    year: i.year,
+    room: i.room,
+    fiction: false,
+    title: i.title,
+    text: i.text,
+    question: vitrines[i.id]?.question ?? "Pourquoi c’est une réussite",
+    complement: vitrines[i.id]?.complement ?? i.why,
+    source: i.source,
+    img: i.img,
+    vitrine: vitrines[i.id],
+  })),
+  ...[...creations]
+    .sort((a, b) => a.year - b.year)
+    .map((c) => ({
+      id: c.id,
+      year: c.year,
+      room: c.room,
+      fiction: true,
+      title: c.title,
+      text: c.text,
+      question: "Ce qu’on pourrait faire dès aujourd’hui",
+      complement: c.seed,
+      vitrine: vitrines[c.id],
+    })),
+];
+export const pieceById = (id: string) => pieces.find((p) => p.id === id);
+
+/** Parcours conseillé : trois objets, une traversée. */
+export const guide = ["webb", "paris", "refuges"];

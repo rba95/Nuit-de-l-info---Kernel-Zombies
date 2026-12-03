@@ -1,9 +1,12 @@
 import Link from "next/link";
-import { creations, items, itemsSorted, rooms, roomById, itemsOf, type RoomId } from "@/lib/museum";
+import { creations, guide, items, itemsOf, pieceById, pieces, rooms, roomById, type RoomId } from "@/lib/museum";
 import HomeMotion from "@/components/HomeMotion";
 import FutureWing from "@/components/FutureWing";
 import MuseumMap from "@/components/MuseumMap";
 import ExhibitImage from "@/components/ExhibitImage";
+import PieceArt from "@/components/PieceArt";
+import Knot from "@/components/Knot";
+import Atelier from "@/components/Atelier";
 import Split from "@/components/Split";
 import Outro from "@/components/Outro";
 
@@ -15,76 +18,69 @@ const covers: Record<RoomId, string> = {
   planete: "solar-impulse",
 };
 
-const marquee = "Cosmos · Vivant · Numérique & IA · Matière & Énergie · Planète & Mobilité · Réserve 2046 · Le temps presse · ";
+const guideLabels = ["Regarder plus loin avec James Webb", "Changer d’échelle avec l’Accord de Paris", "Imaginer un refuge climatique en 2046"];
+
+const marquee = "Cosmos · Vivant · Numérique & IA · Matière & Énergie · Planète & Mobilité · Réserve 2046 · Vos souvenirs s’effacent · ";
 
 export default function Home() {
-  const firstOfYear = new Set<string>();
+  const real = pieces.filter((p) => !p.fiction);
   const seen = new Set<number>();
-  for (const it of itemsSorted)
-    if (!seen.has(it.year)) {
-      seen.add(it.year);
-      firstOfYear.add(it.id);
-    }
 
   return (
     <>
       <HomeMotion />
 
       <div className="loader" aria-hidden="true">
-        <span className="loader-label">Retour de 2046</span>
+        <span className="loader-label">Kernel Zombies · retour de 2046</span>
         <span className="loader-count">2006</span>
         <span className="loader-bar" />
       </div>
 
       <main id="contenu">
-        {/* ——— Entrée ——— */}
-        <section className="hero">
-          <svg className="hero-orbit" viewBox="0 0 600 600" aria-hidden="true">
-            {[280, 230, 180, 130].map((r, i) => (
-              <circle key={r} cx="300" cy="300" r={r} fill="none" stroke="currentColor" strokeOpacity={0.12 + i * 0.04} strokeDasharray={i % 2 ? "3 9" : undefined} />
-            ))}
-            {rooms.map((room, i) => {
-              const a = (i / rooms.length) * Math.PI * 2 - Math.PI / 2;
-              const r = 280 - (i % 2) * 50;
-              return <circle key={room.id} cx={300 + Math.cos(a) * r} cy={300 + Math.sin(a) * r} r={9} fill={room.color} />;
-            })}
-          </svg>
-          <p className="mono hero-kicker">Musée de l’innovation scientifique et technologique — 20ᵉ édition</p>
-          <h1 className="hero-title">
-            <span className="line">
-              <Split text="Le Couloir" />
-            </span>
-            <span className="line line-serif">
-              <Split text="du Temps" />
-            </span>
-          </h1>
-          <div className="hero-bottom">
-            <p className="hero-lede">
-              Vous revenez de 2046. Vos souvenirs du futur s’effacent déjà. Poussez les cinq portes du musée, traversez
-              vingt ans de découvertes réelles, puis franchissez la faille.
-            </p>
-            <dl className="hero-stats mono">
-              <div>
-                <dt>Pièces</dt>
-                <dd>{items.length}</dd>
+        {/* ——— Hall ——— */}
+        <section className="hero corners" id="hall" aria-labelledby="titre">
+          <div className="architecture">
+            <div className="hero-inner">
+              <div className="intro">
+                <p className="kicker hero-kicker">Exposition permanente / 2006 — 2046</p>
+                <h1 id="titre" className="hero-title">
+                  <span className="line">
+                    <Split text="Les Archives" />
+                  </span>
+                  <span className="line line-em">
+                    <Split text="de demain." />
+                  </span>
+                </h1>
+                <p className="invitation hero-fade">
+                  Vous revenez de 2046. Vos souvenirs s’effacent. Traversez quarante ans de réussites humaines, poussez les
+                  cinq portes du musée et choisissez ce que vous voulez transmettre.
+                </p>
+                <div className="actions hero-fade">
+                  <a className="button primary" href="#etape-1" data-cursor="Entrer">
+                    Entrer dans le musée
+                  </a>
+                  <a className="button" href="#plan">
+                    Explorer le plan
+                  </a>
+                </div>
               </div>
-              <div>
-                <dt>Portes</dt>
-                <dd>{rooms.length}</dd>
-              </div>
-              <div>
-                <dt>Créations 2046</dt>
-                <dd>{creations.length}</dd>
-              </div>
-            </dl>
+              <Knot />
+            </div>
           </div>
-          <div className="hero-cta">
-            <a href="#plan" className="pill" data-cursor="Plan">
-              Ouvrir le plan
+          <div className="timeline mono hero-fade" aria-label="Chronologie du musée, de 2006 à 2046">
+            <span>2006</span>
+            <i aria-hidden="true" />
+            <a className="period" href="#frise">
+              Archives documentées
             </a>
-            <a href="#frise" className="pill pill-ghost" data-cursor="Frise">
-              Remonter le temps →
+            <i aria-hidden="true" />
+            <span>2026</span>
+            <i aria-hidden="true" />
+            <a className="period period-plain" href="#aile-2">
+              Futurs possibles
             </a>
+            <i aria-hidden="true" />
+            <span>2046</span>
           </div>
         </section>
 
@@ -95,30 +91,52 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ——— Plan ——— */}
-        <section className="plan" id="plan" aria-labelledby="plan-titre">
-          <div className="sec-head">
-            <p className="mono" data-reveal>
-              Plan du musée — niveau 0
-            </p>
-            <h2 id="plan-titre" data-split>
-              <Split text="Choisissez votre porte" />
-            </h2>
+        {/* ——— Visite guidée ——— */}
+        <section className="visit-floor architecture corners" id="visite" aria-labelledby="titre-visite">
+          <div className="guide">
+            <div>
+              <p className="kicker" data-reveal>
+                Parcours conseillé · 3 étapes
+              </p>
+              <h2 id="titre-visite" data-split>
+                <Split text="Trois objets," /> <Split text="une traversée" />
+              </h2>
+            </div>
+            <ol>
+              {guide.map((id, i) => {
+                const p = pieceById(id)!;
+                return (
+                  <li key={id} data-reveal>
+                    <a href={`#etape-${i + 1}`} data-cursor="Ouvrir">
+                      <PieceArt piece={p} className="guide-art" />
+                      <span className="step" aria-hidden="true">
+                        0{i + 1}
+                      </span>
+                      {guideLabels[i]}
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
-          <MuseumMap />
         </section>
 
-        {/* ——— Les cinq portes ——— */}
-        <section className="doors" aria-labelledby="portes-titre">
+        {/* ——— Plan ——— */}
+        <section className="plan corners" id="plan" aria-labelledby="plan-titre">
           <div className="sec-head">
-            <p className="mono" data-reveal>
-              Les cinq portes
+            <p className="kicker" data-reveal>
+              Parcours libre · niveau 0
             </p>
-            <h2 id="portes-titre" className="sr-only">
-              Les cinq portes
+            <h2 id="plan-titre" data-split>
+              <Split text="Le plan du musée" />
             </h2>
+            <p className="mono sec-meta" data-reveal>
+              {rooms.length} portes · {items.length} archives · {creations.length} futurs possibles · 2006 — 2046
+            </p>
           </div>
-          <ul className="doors-list">
+          <MuseumMap />
+
+          <ul className="doors-list" aria-label="Les cinq portes">
             {rooms.map((r) => {
               const cover = items.find((i) => i.id === covers[r.id])!;
               const list = itemsOf(r.id);
@@ -135,7 +153,7 @@ export default function Home() {
                     </span>
                     <span className="door-info">
                       <span className="mono">
-                        Porte {r.door} · {list.length} pièces · {list[0].year}–{list.at(-1)!.year}
+                        Porte {r.door} · {list.length} pièces
                       </span>
                       <span className="door-name">{r.name}</span>
                       <em className="door-tag">{r.tagline}</em>
@@ -152,7 +170,7 @@ export default function Home() {
           <div className="frise-pin">
             <div className="frise-head">
               <div>
-                <p className="mono">Aile I — Archives réelles · toutes portes confondues</p>
+                <p className="kicker">Archives documentées · toutes portes</p>
                 <h2 id="frise-titre">
                   Vingt ans <em>qui ont compté</em>
                 </h2>
@@ -166,31 +184,24 @@ export default function Home() {
               </p>
             </div>
             <ol className="frise-track" data-hscroll>
-              {itemsSorted.map((it, i) => {
-                const r = roomById(it.room);
+              {real.map((p) => {
+                const r = roomById(p.room);
+                const first = !seen.has(p.year);
+                seen.add(p.year);
                 return (
-                  <li
-                    key={it.id}
-                    className="fcard"
-                    id={`f-${it.id}`}
-                    data-y={it.year}
-                    data-year={firstOfYear.has(it.id) ? it.year : undefined}
-                    style={{ ["--room" as string]: r.color }}
-                  >
-                    <ExhibitImage item={it} credit={false} className="fcard-img" />
-                    <div className="fcard-body">
-                      <p className="mono fcard-meta">
-                        <span className="fcard-year">{it.year}</span>
-                        <span>
-                          N° {String(i + 1).padStart(2, "0")} · Porte {r.door}
-                        </span>
-                      </p>
-                      <h3>{it.title}</h3>
-                      <p>{it.why}</p>
-                      <Link className="mono fcard-link" href={`/salle/${r.id}#${it.id}`} data-cursor="Voir">
-                        Salle {r.name} →
-                      </Link>
-                    </div>
+                  <li key={p.id} className="fcard" data-y={p.year} data-year={first ? p.year : undefined} style={{ ["--room" as string]: r.color }}>
+                    <a className="card corners" href={`#piece-${p.id}`} data-cursor={p.vitrine ? "Animer" : "Ouvrir"}>
+                      <PieceArt piece={p} className="card-art" />
+                      <time className="date" dateTime={String(p.year)}>
+                        {p.year}
+                      </time>
+                      <span className="label">
+                        <small>
+                          Porte {r.door} · {r.name} · Archive réelle{p.vitrine ? " · Animée" : ""}
+                        </small>
+                        <span className="card-title">{p.title}</span>
+                      </span>
+                    </a>
                   </li>
                 );
               })}
@@ -213,14 +224,27 @@ export default function Home() {
               </span>
             </h2>
             <p className="rift-lede">
-              Ici s’arrêtent les archives. Au-delà, tout ce que vous verrez est <em>imaginé</em> : des futurs possibles,
-              pas des promesses.
+              Ici s’arrêtent les archives. Au-delà, tout ce que vous verrez est <em>imaginé</em> : des futurs possibles, pas
+              des promesses.
             </p>
           </div>
         </section>
 
-        {/* ——— Aile II : 2046 ——— */}
+        {/* ——— Réserve 2046 ——— */}
         <FutureWing list={creations} />
+
+        {/* ——— Atelier ——— */}
+        <section className="visit-floor architecture corners" aria-labelledby="titre-atelier">
+          <div className="sec-head">
+            <p className="kicker" data-reveal>
+              Atelier
+            </p>
+            <h2 id="titre-atelier" data-split>
+              <Split text="Garder, transmettre" />
+            </h2>
+          </div>
+          <Atelier />
+        </section>
 
         <Outro />
       </main>

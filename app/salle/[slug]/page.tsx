@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { creationsOf, itemsOf, rooms, type RoomId } from "@/lib/museum";
-import ExhibitImage from "@/components/ExhibitImage";
+import { creationsOf, itemsOf, pieceById, rooms, type RoomId } from "@/lib/museum";
+import PieceArt from "@/components/PieceArt";
 import FutureWing from "@/components/FutureWing";
 import MuseumMap from "@/components/MuseumMap";
 import Split from "@/components/Split";
@@ -41,7 +41,7 @@ export default async function RoomPage({ params }: Props) {
       <main id="contenu">
         <section className="room-hero">
           <div className="room-hero-text">
-            <p className="mono room-kicker">
+            <p className="kicker room-kicker">
               Porte {room.door} — {room.tagline}
             </p>
             <h1 className="room-title" data-split>
@@ -82,9 +82,10 @@ export default async function RoomPage({ params }: Props) {
             seen.add(it.year);
             return (
               <li key={it.id} id={it.id} className="exhibit" data-year={first ? it.year : undefined}>
-                <div className="exhibit-media" data-clip data-parallax>
-                  <ExhibitImage item={it} />
-                </div>
+                <a className="exhibit-media corners" href={`#piece-${it.id}`} data-clip data-parallax data-cursor={pieceById(it.id)?.vitrine ? "Animer" : "Ouvrir"}>
+                  <PieceArt piece={pieceById(it.id)!} />
+                  <span className="exhibit-open mono">{pieceById(it.id)?.vitrine ? "▶ Animer la vitrine" : "Ouvrir la vitrine"}</span>
+                </a>
                 <div className="exhibit-text">
                   <p className="exhibit-year" aria-hidden="true">
                     {it.year}

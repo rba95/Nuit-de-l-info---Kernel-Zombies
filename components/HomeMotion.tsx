@@ -47,16 +47,15 @@ export default function HomeMotion() {
 
       intro
         .from(".hero-title .char", { yPercent: 115, duration: 1.1, ease: "expo.out", stagger: 0.03 }, seen ? 0 : "-=0.45")
-        .from(".hero-kicker, .hero-bottom > *, .hero-cta", { opacity: 0, y: 24, duration: 0.8, stagger: 0.08 }, "-=0.8")
-        .from(".hero-orbit", { opacity: 0, scale: 0.85, duration: 1.6, ease: "expo.out" }, "<");
+        .from(".hero-kicker, .hero-fade", { opacity: 0, y: 24, duration: 0.8, stagger: 0.08 }, "-=0.8")
+        .from(".sculpture", { opacity: 0, scale: 0.9, duration: 1.6, ease: "expo.out" }, "<");
 
-      gsap.to(".hero-title", {
-        yPercent: -20,
-        opacity: 0.2,
+      gsap.to(".intro", {
+        yPercent: -12,
+        opacity: 0.25,
         ease: "none",
         scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
       });
-      gsap.to(".hero-orbit", { rotate: 60, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
       // La Faille : 2026 bascule vers 2046
       const num = document.querySelector<HTMLElement>(".rift-num");
@@ -77,7 +76,7 @@ export default function HomeMotion() {
             },
           },
         })
-        .fromTo(".rift", { backgroundColor: "#0c0c0d", color: "#ebe5d8" }, { backgroundColor: "#ebe5d8", color: "#0c0c0d", ease: "none" })
+        .fromTo(".rift", { backgroundColor: "#18181f" }, { backgroundColor: "#2a1d45", ease: "none" })
         .fromTo(".rift-num", { scale: 0.7 }, { scale: 1.05, ease: "none" }, 0)
         .fromTo(".rift-ring", { scale: 0.2, opacity: 0 }, { scale: 2.4, opacity: 1, ease: "none", stagger: 0.1 }, 0);
 

@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import SmoothScroll from "@/components/SmoothScroll";
 import TimelineRail from "@/components/TimelineRail";
+import MuseumState from "@/components/MuseumState";
+import VitrineDialog from "@/components/VitrineDialog";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--f-display", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--f-serif", display: "swap" });
+const display = Inter({ subsets: ["latin"], variable: "--f-display", display: "swap" });
+const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600", "700"], style: ["normal", "italic"], variable: "--f-serif", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Le Couloir du Temps — Musée de l’innovation 2006–2046", template: "%s — Le Couloir du Temps" },
+  title: { default: "Les Archives de demain · Kernel Zombies", template: "%s · Les Archives de demain" },
   description:
     "Un musée de l’innovation scientifique et technologique : cinq portes, vingt ans d’archives réelles de 2006 à 2026, et les créations imaginées pour 2046.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="fr" style={{ colorScheme: "dark" }} className={`${display.variable} ${serif.variable} ${mono.variable}`}>
       <body>
         <noscript>
           <style>{`.loader{display:none}`}</style>
@@ -25,10 +27,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip" href="#contenu">
           Aller au contenu
         </a>
-        <SiteHeader />
-        <SmoothScroll />
-        <TimelineRail />
-        {children}
+        <MuseumState>
+          <SiteHeader />
+          <SmoothScroll />
+          <TimelineRail />
+          {children}
+          <VitrineDialog />
+        </MuseumState>
         <div className="grain" aria-hidden="true" />
         <div className="cursor" aria-hidden="true">
           <span className="cursor-label" />

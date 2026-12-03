@@ -1,23 +1,35 @@
 import Link from "next/link";
 import { rooms } from "@/lib/museum";
+import { MemoryMeter } from "./MuseumState";
 
 export default function SiteHeader() {
   return (
-    <header className="top">
-      <Link href="/" className="logo">
-        Le Couloir <em>du Temps</em>
-      </Link>
-      <nav aria-label="Navigation principale">
-        <Link href="/#plan">Plan</Link>
-        <span className="top-doors">
-          {rooms.map((r) => (
-            <Link key={r.id} href={`/salle/${r.id}`} title={r.name} aria-label={`Porte ${r.door} : ${r.name}`}>
-              {r.door}
-            </Link>
-          ))}
-        </span>
-        <Link href="/#aile-2">2046</Link>
-      </nav>
+    <header className="masthead corners">
+      <div className="header-inner">
+        <Link className="brand" href="/">
+          <span className="mark" aria-hidden="true" />
+          Kernel Zombies
+        </Link>
+        <nav aria-label="Navigation du musée">
+          <Link href="/#visite" className="nav-link">
+            Visite guidée
+          </Link>
+          <Link href="/#plan" className="nav-link">
+            Plan du musée
+          </Link>
+          <span className="top-doors">
+            {rooms.map((r) => (
+              <Link key={r.id} href={`/salle/${r.id}`} title={r.name} aria-label={`Porte ${r.door} : ${r.name}`} style={{ ["--room" as string]: r.color }}>
+                {r.door}
+              </Link>
+            ))}
+          </span>
+          <Link href="/#carnet" className="nav-link">
+            Mon carnet
+          </Link>
+          <MemoryMeter />
+        </nav>
+      </div>
     </header>
   );
 }

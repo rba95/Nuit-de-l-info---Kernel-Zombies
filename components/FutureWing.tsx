@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type Creation, roomById, rooms } from "@/lib/museum";
 import GenArt from "./GenArt";
+import PieceArt from "./PieceArt";
+import { useMuseum } from "./MuseumState";
+import { pieceById } from "@/lib/museum";
 
 type Visitor = { id: string; title: string; text: string };
 const STORE = "couloir-du-temps:pieces";
@@ -11,7 +14,7 @@ const FLOOR = 12; // un souvenir ne disparaît jamais complètement
 export default function FutureWing({
   list,
   id = "aile-2",
-  kicker = "Aile II — Réserve 2046 · fiction prospective",
+  kicker = "Réserve 2046 · futurs possibles",
   title = (
     <>
       Ce que nous <em>avons vu</em> là-bas
@@ -31,6 +34,7 @@ export default function FutureWing({
   const [announce, setAnnounce] = useState("");
   const [pieces, setPieces] = useState<Visitor[]>([]);
   const ref = useRef<HTMLElement>(null);
+  const { restore } = useMuseum();
 
   // « Réduire les animations » : souvenirs figés par défaut
   useEffect(() => {
@@ -67,11 +71,13 @@ export default function FutureWing({
 
   function revive(cid: string, t: string) {
     setMemory((m) => ({ ...m, [cid]: 100 }));
+    restore();
     setAnnounce(`Souvenir ravivé : ${t}.`);
   }
 
   function reviveAll() {
     setMemory(Object.fromEntries(list.map((c) => [c.id, 100])));
+    restore();
     setAnnounce("Tous les souvenirs sont ravivés.");
   }
 
@@ -97,7 +103,7 @@ export default function FutureWing({
   return (
     <section className="wing2" id={id} ref={ref} aria-labelledby={`${id}-titre`}>
       <div className="wing2-head" data-year="2046">
-        <p className="mono" data-reveal>
+        <p className="kicker" data-reveal>
           {kicker}
         </p>
         <h2 id={`${id}-titre`} data-reveal>
@@ -114,24 +120,24 @@ export default function FutureWing({
           <span className="meter-bar" aria-hidden="true">
             <span style={{ transform: `scaleX(${average / 100})` }} />
           </span>
-          <button type="button" className="btn-ghost mono" onClick={reviveAll}>
+          <button type="button" className="button" onClick={reviveAll}>
             Tout raviver
           </button>
-          <button type="button" className="btn-ghost mono" aria-pressed={frozen} onClick={() => setFrozen((f) => !f)}>
+          <button type="button" className="button" aria-pressed={frozen} onClick={() => setFrozen((f) => !f)}>
             {frozen ? "Reprendre l’effacement" : "Figer les souvenirs"}
           </button>
         </div>
       </div>
 
       <ul className="relics">
-        {list.map((c, i) => {
+        {list.map((c) => {
           const m = memory[c.id];
           const room = roomById(c.room);
           return (
             <li key={c.id} className="relic" style={{ ["--m" as string]: m / 100, ["--room" as string]: room.color }} data-cursor="Se souvenir">
-              <div className="relic-art">
-                <GenArt seed={c.id} color={room.color} light label={`R-${String(i + 1).padStart(2, "0")} · ${c.year}`} />
-              </div>
+              <a className="relic-art" href={`#piece-${c.id}`} aria-label={`Ouvrir la vitrine : ${c.title}`} data-cursor="Ouvrir">
+                <PieceArt piece={pieceById(c.id)!} />
+              </a>
               <div className="relic-top mono">
                 <span className="relic-room">
                   <span style={{ background: room.color }} /> Porte {room.door} · {room.name}
@@ -149,7 +155,7 @@ export default function FutureWing({
                 <span className="mono relic-mem" aria-hidden="true">
                   mémoire {Math.round(m)}%
                 </span>
-                <button type="button" className="btn-ghost mono" onClick={() => revive(c.id, c.title)}>
+                <button type="button" className="button" onClick={() => revive(c.id, c.title)}>
                   Raviver<span className="sr-only"> le souvenir : {c.title}</span>
                 </button>
               </div>
@@ -171,7 +177,7 @@ export default function FutureWing({
             </div>
             <div className="relic-foot">
               <span className="mono relic-mem">conservé</span>
-              <button type="button" className="btn-ghost mono" onClick={() => save(pieces.filter((x) => x.id !== p.id))}>
+              <button type="button" className="button" onClick={() => save(pieces.filter((x) => x.id !== p.id))}>
                 Retirer<span className="sr-only"> la pièce : {p.title}</span>
               </button>
             </div>
@@ -195,7 +201,7 @@ export default function FutureWing({
             <span className="mono">À quoi sert-il ? Pour qui ?</span>
             <textarea name="text" rows={3} maxLength={280} placeholder="Quel problème résout-il près de chez vous ?" />
           </label>
-          <button type="submit" className="btn-solid mono" data-cursor="Exposer">
+          <button type="submit" className="button primary" data-cursor="Exposer">
             Exposer dans la réserve →
           </button>
           <p className="mono donate-note">Votre pièce reste dans ce navigateur uniquement.</p>
