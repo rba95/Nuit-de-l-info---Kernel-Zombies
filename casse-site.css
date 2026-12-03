@@ -1,19 +1,16 @@
 /* Le chantier reprend le vert acide et les cartels du musée. */
 .demolition-link { color: var(--lime); }
 html.canon-active { scroll-behavior: auto; }
-.canon-active body { cursor: crosshair; user-select: none; padding-bottom: min(45vh, 19rem); }
 .canon-active .masthead { position: relative; }
-.canon-active body > main, .canon-active .masthead, .canon-active footer { cursor: crosshair; }
-.canon-active a, .canon-active button { cursor: inherit; }
-.canon-active .canon-target { outline: 1px dashed #c6acff9c; outline-offset: 3px; }
-.canon-active .canon-aimed { outline: 2px solid var(--lime); outline-offset: 4px; }
-.canon-active .canon-cracked {
-  background-image: linear-gradient(115deg, transparent 47%, #ccff8880 47.3%, transparent 48%),
-    linear-gradient(58deg, transparent 58%, #eadbfe80 58.3%, transparent 59%);
-}
-.canon-active .canon-broken { visibility: hidden !important; pointer-events: none !important; }
-#canon-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
-#canon-view { width: 100%; height: 100%; }
+#canon-layer { position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; }
+#canon-view { width: 100%; height: 100%; pointer-events: auto; cursor: none; touch-action: none; outline: 0; }
+.canon-scroll { display: flex; align-items: center; gap: .75rem; font-size: .78rem; color: var(--muted); margin: .4rem 0; }
+.canon-scroll input { flex: 1; accent-color: var(--lavender); min-width: 0; }
+#canon-layer.fire-mode .canon-counts strong { color: #ffb078; }
+html.canon-cleared #canon-layer { background: white; }
+html.canon-blank { overflow: hidden; background: white; }
+.canon-blank #canon-console { visibility: hidden; }
+html.canon-blank #canon-view { cursor: none; }
 #canon-console { position: absolute; right: max(1rem,env(safe-area-inset-right)); bottom: max(1rem,env(safe-area-inset-bottom)); width: min(25rem, 55%); border: 1px solid #867c91; border-top: 3px solid var(--lime); border-radius: .6rem; padding: .85rem 1rem; background: #1b1924f5; box-shadow: 0 4px 24px #100e1680; pointer-events: auto; cursor: default; }
 .canon-counts, .canon-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem .8rem; }
 .canon-counts { font: .83rem var(--mono); color: var(--muted); }
@@ -21,7 +18,7 @@ html.canon-active { scroll-behavior: auto; }
 #canon-feedback { margin-block: .4rem; font-size: .88rem; line-height: 1.35; }
 .canon-actions { gap: .4rem; }
 .canon-actions button { padding: .4rem .65rem; min-height: 36px; border-radius: .35rem; background: #312e3b; color: var(--ink); border: 1px solid #716b7d; cursor: pointer; }
-#canon-fire { color: #172111; background: var(--lime); }
+#canon-weapon[aria-pressed="true"] { color: #291610; background: #ffb078; }
 @media (max-width: 610px) {
   #canon-console { bottom: max(.45rem,env(safe-area-inset-bottom)); right: .4rem; width: min(76%, 21rem); padding: .5rem; }
   .canon-actions button { font-size: .8rem; padding: .3rem .45rem; }

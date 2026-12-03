@@ -34,11 +34,11 @@ Les réponses sont en JSON. Une salle inconnue renvoie un statut `400`. Une vitr
 
 ## Défi Capgemini : Casse-site
 
-Le bouton **Prendre le canon** place le personnage de dos devant la page du musée. Visez un élément encadré et cliquez ou touchez-le. Faites défiler la page pour atteindre les vitrines. Au clavier, les flèches sélectionnent une cible et Espace tire. **Quitter** ou **Échap** restaure les éléments cassés.
+Le bouton **Prendre le canon** ou le lien direct `#casse-site-jouer` place le personnage de dos devant la page. Cliquez ou touchez pour ouvrir un cratère à cet endroit. Activez **Laser de feu** (L) et maintenez le tir pour brûler une bande continue. Le canon et le laser ont chacun leur son, que le bouton **Son** permet de couper.
 
-Une fissure rapporte 25 points et une destruction 100 points. Le multiplicateur augmente tous les trois impacts consécutifs, jusqu’à ×5. Un tir manqué interrompt la série. Le navigateur conserve le meilleur score du canon.
+Faites défiler le site à la molette ou avec le curseur **Défiler**, y compris sur téléphone. Au clavier, les flèches déplacent le viseur et Espace tire. Les cratères restent à leur place dans le document. Seule la surface nouvellement effacée rapporte des points. À partir de 94 % de couverture, les derniers fragments disparaissent et l’écran devient entièrement blanc. Échap ou un toucher restaure le musée. Le navigateur conserve le meilleur score.
 
-Le lien direct du canon est `#casse-site-jouer`, à ajouter à l’adresse du musée. Pour la démonstration, cassez un lien du hall, touchez deux fois une vitrine pour montrer la fissure puis la destruction, et restaurez le musée devant le jury.
+Les dégâts utilisent les dimensions du document et les coordonnées de l’impact. Les nouvelles sections, images, fonds et textes sont couverts automatiquement. Pour conserver le jeu lors d’une refonte, gardez son bouton de lancement, son interface `#canon-layer`, ses styles et `canon.js`.
 
 ### Variante casse-briques classique
 

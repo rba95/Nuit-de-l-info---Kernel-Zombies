@@ -65,7 +65,7 @@
         <div class="demolition-copy">
           <p class="kicker">Défi Capgemini · Casse-site</p>
           <h2 id="titre-casse-site">Prière de <em>tout casser.</em></h2>
-          <p>Équipez le canon à pixels et visez le musée lui-même. Faites éclater les titres, les boutons et les vitrines. Chaque tir réussi augmente votre série.</p>
+          <p>Équipez le canon à pixels et visez le musée lui-même. Faites éclater les titres, les boutons et les vitrines. Passez au laser de feu pour creuser un sillon dans la page.</p>
           <div class="actions">
             <button type="button" class="button primary" id="canon-start" hidden>Prendre le canon</button>
             <button type="button" class="button" data-open-breaker hidden>Casse-briques classique</button>
@@ -257,11 +257,12 @@
   </dialog>
 
   <div id="canon-layer" hidden>
-    <canvas id="canon-view" aria-hidden="true"></canvas>
+    <canvas id="canon-view" tabindex="0" aria-label="Visée libre. Flèches pour viser, Espace pour tirer, L pour changer d’arme. Page suivante et Page précédente pour défiler. Échap pour restaurer."></canvas>
     <aside id="canon-console" aria-label="Commandes du canon à pixels">
       <div class="canon-counts"><strong><span id="canon-score">0</span> pts</strong><span id="canon-count"></span><span id="canon-best"></span></div>
       <p id="canon-feedback" role="status"></p>
-      <div class="canon-actions"><button type="button" id="canon-next">Cible suivante</button><button type="button" id="canon-fire">Tirer</button><button type="button" id="canon-stop">Quitter</button></div>
+      <label class="canon-scroll">Défiler <input id="canon-scroll" type="range" min="0" max="1000" value="0"></label>
+      <div class="canon-actions"><button type="button" id="canon-weapon" aria-pressed="false">Laser de feu</button><button type="button" id="canon-sound" aria-pressed="true">Son activé</button><button type="button" id="canon-stop">Quitter</button></div>
     </aside>
   </div>
   <dialog id="demolition-game" aria-labelledby="breaker-title" aria-describedby="breaker-description">

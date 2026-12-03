@@ -3,17 +3,15 @@
   const byId = id => document.getElementById(id);
   const start = byId("canon-start");
   const layer = byId("canon-layer");
-  const consoleBox = byId("canon-console");
-  const next = byId("canon-next");
-  const fire = byId("canon-fire");
+  const weapon = byId("canon-weapon");
+  const sound = byId("canon-sound");
   const stop = byId("canon-stop");
   const feedback = byId("canon-feedback");
   const canvas = byId("canon-view");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const selector = ".masthead .brand, .masthead nav a, #titre, #hall .kicker, #hall .invitation, #hall .actions a, #sculpture, #titre-casse-site, .demolition-poster, #titre-plan, #vitrines .card, #titre-visite, .guide li a, #titre-carnet, #titre-defi, .footer-inner span";
   const hash = "#casse-site-jouer";
-  const key = "kernel-zombies.canon.record.v1";
+  const key = "kernel-zombies.canon.surface.v1";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let game, frame = 0, record = 0;
   try { record = Math.max(0, Number(localStorage.getItem(key)) || 0); } catch { /* Session privée. */ }
@@ -68,185 +66,327 @@
     ctx.drawImage(sprite, x - scale * 14, y - scale * rows.length + recoil, scale * 28, scale * rows.length);
   }
 
-  function targetAt(x, y) {
-    const el = document.elementFromPoint(x, y)?.closest(".canon-target");
-    return el && game.health.get(el) > 0 ? el : null;
+  // Les dégâts sont stockés en coordonnées de page. Chaque bande de bitmap
+  // est allouée au premier impact, quelle que soit la longueur du document.
+  const bandHeight = 512;
+  const cell = 12;
+  const surfaceWidth = () => Math.max(document.documentElement.scrollWidth, innerWidth);
+  const surfaceHeight = () => Math.max(document.documentElement.scrollHeight, innerHeight);
+  const quiet = () => reduced.matches;
+  const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+  const range = byId("canon-scroll");
+  let audio, beamVoice, debrisSample, muted = false, finishTimer;
+
+  function wakeAudio() {
+    if (muted) return;
+    try {
+      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume().catch(() => {});
+    } catch { /* Le tir reste disponible sans sortie audio. */ }
   }
-  function select(el) {
-    game.selected?.classList.remove("canon-aimed");
-    game.selected = el;
-    el?.classList.add("canon-aimed");
+  function tone(startHz, endHz, duration, type, volume) {
+    if (muted || !audio) return;
+    const oscillator = audio.createOscillator(), gain = audio.createGain();
+    const t = audio.currentTime;
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(startHz, t);
+    oscillator.frequency.exponentialRampToValueAtTime(endHz, t + duration);
+    gain.gain.setValueAtTime(volume, t);
+    gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+    oscillator.connect(gain); gain.connect(audio.destination);
+    oscillator.start(); oscillator.stop(t + duration);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
   }
-  function centre(el) {
-    const rect = el.getBoundingClientRect();
-    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  function debrisSound() {
+    if (muted || !audio) return;
+    if (!debrisSample) {
+      debrisSample = audio.createBuffer(1, Math.ceil(audio.sampleRate * .19), audio.sampleRate);
+      const data = debrisSample.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const decay = (1 - i / data.length) ** 3;
+        data[i] = (Math.random() * 2 - 1) * decay * .13;
+      }
+    }
+    const debris = audio.createBufferSource();
+    debris.buffer = debrisSample;
+    debris.playbackRate.value = .8 + Math.random() * .4;
+    debris.connect(audio.destination); debris.onended = () => debris.disconnect(); debris.start();
   }
-  function cycle(direction = 1) {
-    const live = [...game.health.keys()].filter(el => game.health.get(el) > 0);
-    if (!live.length) return;
-    const index = live.indexOf(game.selected);
-    const el = live[index < 0 ? (direction < 0 ? live.length - 1 : 0) : (index + direction + live.length) % live.length];
-    el.scrollIntoView({ block: "center", behavior: "instant" });
-    select(el); game.aim = centre(el);
-    feedback.textContent = "Cible · " + (el.querySelector("h3")?.textContent || el.textContent.trim()).slice(0, 60);
-    schedule();
+  function stopFiring() {
+    if (game) { game.trigger = null; game.previous = null; }
+    if (beamVoice) { beamVoice.stop(); beamVoice = null; }
+  }
+  function hum() {
+    if (muted || audio?.state !== "running" || beamVoice) return;
+    const voice = audio.createOscillator(), gain = audio.createGain();
+    voice.type = "triangle"; voice.frequency.value = 116; gain.gain.value = .065;
+    voice.connect(gain); gain.connect(audio.destination);
+    voice.onended = () => { voice.disconnect(); gain.disconnect(); };
+    voice.start(); beamVoice = voice;
+  }
+  function band(index) {
+    if (game.bands.has(index)) return game.bands.get(index);
+    const tile = document.createElement("canvas");
+    tile.width = Math.ceil(game.width / 2); tile.height = bandHeight / 2;
+    const brush = tile.getContext("2d");
+    brush.scale(tile.width / game.width, .5);
+    brush.translate(0, -index * bandHeight);
+    const item = {tile, brush};
+    game.bands.set(index, item);
+    return item;
+  }
+  function worldPoint(point) {
+    return { x: (point.x + scrollX) * game.width / surfaceWidth(), y: point.y + scrollY };
+  }
+  function screenPoint(point) {
+    return { x: point.x * surfaceWidth() / game.width - scrollX, y: point.y - scrollY };
+  }
+  // Même empreinte pour les pixels et le score. Repasser sur le blanc ne rapporte rien.
+  function damage(p, radius, laser) {
+    const height = surfaceHeight();
+    const outline = new Path2D();
+    const edges = Array.from({length: 24}, (_, i) =>
+      radius * (.94 + .06 * Math.sin(i * 5 + p.x * .007 + p.y * .009)));
+    edges.forEach((r, i) => {
+      const a = i * Math.PI / 12;
+      const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
+      if (!i) outline.moveTo(x, y); else outline.lineTo(x, y);
+    });
+    outline.closePath();
+    const pad = radius + 24;
+    for (let i = Math.max(0, Math.floor((p.y-pad)/bandHeight)); i <= Math.floor(Math.min(height-1,p.y+pad)/bandHeight); i++) {
+      const {brush} = band(i);
+      brush.save();
+      brush.globalCompositeOperation = "destination-over";
+      brush.strokeStyle = laser ? "#3d201a" : "#392c49"; brush.lineWidth = laser ? 16 : 9;
+      brush.stroke(outline);
+      for (let j = 0; j < 8; j++) {
+        const a = j * Math.PI / 4 + .25;
+        const x = p.x + Math.cos(a) * radius, y = p.y + Math.sin(a) * radius;
+        brush.beginPath(); brush.moveTo(x, y); brush.lineTo(x + Math.cos(a+.35)*8, y+Math.sin(a+.35)*8);
+        brush.lineTo(x+Math.cos(a)*21, y+Math.sin(a)*21);
+        brush.strokeStyle = laser ? "#e76d2d" : "#b5a2c2"; brush.lineWidth = 1.8; brush.stroke();
+      }
+      brush.globalCompositeOperation = "source-over";
+      brush.fillStyle = "#fff"; brush.fill(outline);
+      brush.restore();
+    }
+    const columns = Math.ceil(game.width / cell);
+    let fresh = 0;
+    for (let row = Math.max(0, Math.floor((p.y-radius)/cell)); row <= Math.floor(Math.min(height-1,p.y+radius)/cell); row++) {
+      for (let col = Math.max(0,Math.floor((p.x-radius)/cell)); col <= Math.floor(Math.min(game.width-1,p.x+radius)/cell); col++) {
+        const dx = (col+.5)*cell-p.x, dy = (row+.5)*cell-p.y;
+        const angle = (Math.atan2(dy,dx) + Math.PI*2) % (Math.PI*2);
+        const slot = angle * 12/Math.PI, j = Math.floor(slot);
+        const r = edges[j] + (edges[(j+1)%24]-edges[j])*(slot-j);
+        const id = row*columns+col;
+        if (dx*dx+dy*dy <= r*r && !game.erased.has(id)) { game.erased.add(id); fresh++; }
+      }
+    }
+    const points = fresh * 2;
+    game.score += points;
+    return points;
   }
   function hud() {
     byId("canon-score").textContent = game.score.toLocaleString("fr-FR");
-    byId("canon-count").textContent = game.broken + " / " + game.health.size;
-    byId("canon-best").textContent = "Record " + record.toLocaleString("fr-FR");
+    byId("canon-best").textContent = "Record " + Math.max(record,game.score).toLocaleString("fr-FR");
+    const total = Math.ceil(game.width / cell) * Math.ceil(surfaceHeight() / cell);
+    const fraction = game.erased.size / total;
+    byId("canon-count").textContent = Math.floor(100 * fraction) + " % effacé";
+    if (fraction < .94 || game.won) return;
+    game.won = true; stopFiring(); saveRecord();
+    game.shots.length = 0;
+    document.documentElement.classList.add("canon-cleared");
+    byId("canon-count").textContent = "100 % effacé";
+    feedback.textContent = "Page blanche ! Échap ou un toucher pour restaurer.";
+    tone(340, 800, .4, "sine", .09);
+    finishTimer = setTimeout(() => {
+      if (game?.won) document.documentElement.classList.add("canon-blank");
+    }, 1400);
   }
-  function impact(shot, now) {
-    const el = targetAt(shot.x, shot.y);
-    const remaining = el ? game.health.get(el) - 1 : 0;
-    if (!el) {
-      game.streak = 0;
-      feedback.textContent = "Tir manqué. Visez un élément encadré.";
-      return;
+  function saveRecord() {
+    if (!game || game.score <= record) return;
+    record = game.score;
+    try { localStorage.setItem(key, String(record)); } catch { /* Record de session. */ }
+  }
+  function punch(p, r, laser, now) {
+    const points = damage(p,r,laser);
+    if (!laser || now - game.lastEmbers > 85) {
+      game.bursts.push({p, laser, points, at:now}); game.lastEmbers = now;
     }
-    game.health.set(el, remaining);
-    game.streak++;
-    const combo = Math.min(5, 1 + Math.floor((game.streak - 1) / 3));
-    const points = (remaining ? 25 : 100) * combo;
-    game.score += points;
-    if (remaining) el.classList.add("canon-cracked");
+    if (!laser) {
+      tone(185, 42, .16, "triangle", .10);
+      if (points) debrisSound();
+    }
+  }
+  function begin(trigger) {
+    if (!game || game.won || game.trigger !== null) return;
+    wakeAudio();
+    game.trigger = trigger;
+    if (game.laser) {
+      game.previous = null; game.lastBurn = -Infinity;
+      laserStroke(performance.now());
+    }
     else {
-      el.classList.remove("canon-target", "canon-aimed");
-      el.classList.add("canon-broken");
-      game.broken++;
+      const gun = cannon(game.aim);
+      game.shots.push({ origin: {x:gun.x,y:gun.y}, p:worldPoint(game.aim), at:performance.now() });
+      game.lastShot = performance.now(); tone(560, 78, .15, "sawtooth", .055);
     }
-    game.bursts.push({ x: shot.x, y: shot.y, at: now, points, broken: !remaining });
-    feedback.textContent = (remaining ? "Fissuré" : "Pulvérisé") + " · +" + points + " pts · série ×" + combo;
-    if (game.score > record) {
-      record = game.score;
-      try { localStorage.setItem(key, String(record)); } catch { /* Record en mémoire. */ }
-    }
-    hud();
-    if (game.broken === game.health.size) {
-      feedback.textContent = "Musée démoli ! " + game.score + " points.";
-      next.hidden = fire.hidden = true;
-      stop.textContent = "Reconstruire le musée";
-      stop.focus({ preventScroll: true });
-    }
-  }
-  function shoot(point) {
-    if (!game || game.broken === game.health.size) return;
-    const now = performance.now();
-    if (now - game.lastShot < 160) return;
-    game.lastShot = now; game.aim = point;
-    const muzzle = cannon(point);
-    game.shots.push({ ...point, fromX: muzzle.x, fromY: muzzle.y, at: now });
     schedule();
   }
-  function render(now) {
-    frame = 0;
-    if (!game) return;
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    const pose = character();
-    const recoil = reduced.matches ? 0 : Math.max(0, 1 - (now - game.lastShot) / 160) * pose.scale;
-    drawPlayer(ctx, pose, game.aim, recoil);
-    game.shots = game.shots.filter(shot => {
-      const t = reduced.matches ? 1 : Math.min(1, (now - shot.at) / 140);
-      if (t >= 1) { impact(shot, now); return false; }
-      const x = shot.fromX + (shot.x - shot.fromX) * t;
-      const y = shot.fromY + (shot.y - shot.fromY) * t;
-      ctx.strokeStyle = "#ceff90aa"; ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(x - (shot.x - shot.fromX) * .045, y - (shot.y - shot.fromY) * .045); ctx.lineTo(x, y); ctx.stroke();
-      ctx.fillStyle = "#edffb7"; ctx.fillRect(x - 4, y - 4, 8, 8); return true;
-    });
-    game.bursts = game.bursts.filter(burst => {
-      const t = (now - burst.at) / 520;
-      if (t >= 1) return false;
-      ctx.save(); ctx.globalAlpha = 1 - t;
-      if (!reduced.matches) {
-        for (let i = 0; i < (burst.broken ? 16 : 7); i++) {
-          const a = i * 2.4, distance = (20 + i * 4) * t;
-          ctx.fillStyle = i % 2 ? "#cca9ff" : "#dcff96";
-          ctx.fillRect(burst.x + Math.cos(a) * distance, burst.y + Math.sin(a) * distance + t*t*26, 6, 6);
-        }
-      }
-      ctx.fillStyle = "#deff89"; ctx.strokeStyle = "#21192a"; ctx.lineWidth = 3; ctx.font = "bold 20px monospace";
-      const label = "+" + burst.points, y = burst.y - 12 - (reduced.matches ? 0 : 20 * t);
-      ctx.strokeText(label, burst.x, y); ctx.fillText(label, burst.x, y); ctx.restore(); return true;
-    });
-    const {x,y} = game.aim;
-    ctx.strokeStyle = "#24212a"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "#deff89"; ctx.lineWidth = 1.5; ctx.stroke();
-    if (game.shots.length || game.bursts.length || now - game.lastShot < 165) schedule();
+  function laserStroke(now) {
+    hum();
+    if (now-game.lastBurn < 55) return;
+    game.lastBurn = now;
+    const p = worldPoint(game.aim), prev = game.previous || p;
+    if (game.previous && Math.hypot(p.x-prev.x,p.y-prev.y) < 1) return;
+    const radius = Math.max(29,Math.min(game.width*.055,72));
+    const steps = Math.max(1, Math.ceil(Math.hypot(p.x-prev.x,p.y-prev.y)/(radius*.65)));
+    for (let i=1;i<=steps;i++) {
+      punch({x:prev.x+(p.x-prev.x)*i/steps,y:prev.y+(p.y-prev.y)*i/steps}, radius,true,now);
+    }
+    game.previous = p; hud();
   }
-  function schedule() { if (game && !frame) frame = requestAnimationFrame(render); }
+  function line(a,b,color,width) {
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+    ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
+  }
+  function render(now) {
+    frame=0; if (!game) return;
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    if (game.won) { ctx.fillStyle="white"; ctx.fillRect(0,0,innerWidth,innerHeight); return; }
+    const burning=game.laser && game.trigger !== null;
+    if (burning) laserStroke(now);
+    game.shots = game.shots.filter(shot => {
+      if (!quiet() && now-shot.at<120) return true;
+      punch(shot.p,Math.min(146,Math.max(76,game.width*.115)),false,now);
+      hud(); return false;
+    });
+    if (game.won) { schedule(); return; }
+    for (let i=Math.floor(scrollY/bandHeight);i<=Math.floor((scrollY+innerHeight)/bandHeight);i++) {
+      const tile=game.bands.get(i)?.tile;
+      if (tile) ctx.drawImage(tile,-scrollX,i*bandHeight-scrollY,surfaceWidth(),bandHeight);
+    }
+    const pose=character(), gun=cannon(game.aim,pose);
+    drawPlayer(ctx,pose,game.aim,quiet()?0:Math.max(0,1-(now-game.lastShot)/165)*pose.scale);
+    for (const shot of game.shots) {
+      const end=screenPoint(shot.p), t=clamp((now-shot.at)/120,0,1);
+      const point={x:shot.origin.x+(end.x-shot.origin.x)*t,y:shot.origin.y+(end.y-shot.origin.y)*t};
+      line({x:point.x-(end.x-shot.origin.x)*.04,y:point.y-(end.y-shot.origin.y)*.04},point,"#dcffa4",6);
+    }
+    if (burning) {
+      line(gun,game.aim,"#ff4e194d",19);
+      line(gun,game.aim,"#ff7839",8); line(gun,game.aim,"#fff4c0",3);
+    }
+    game.bursts=game.bursts.filter(b => {
+      const t=(now-b.at)/440;
+      if(t>=1) return false;
+      const p=screenPoint(b.p);
+      ctx.save(); ctx.globalAlpha=1-t;
+      if (!quiet()) for (let i=0;i<10;i++) {
+        const a=i*2.4, d=(25+i*6)*t;
+        ctx.fillStyle=b.laser ? (i%2?"#ff722f":"#ffdc90") : (i%2?"#bda2ea":"#d7ff83");
+        ctx.fillRect(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d+18*t*t,4,4);
+      }
+      if (!b.laser && b.points) {
+        ctx.font="bold 18px monospace"; ctx.fillStyle="#393043"; ctx.fillText("+"+b.points,p.x+10,p.y-12);
+      }
+      ctx.restore(); return true;
+    });
+    ctx.beginPath(); ctx.arc(game.aim.x,game.aim.y,7,0,2*Math.PI);
+    ctx.strokeStyle="#33283d"; ctx.lineWidth=3; ctx.stroke();
+    ctx.strokeStyle=game.laser?"#ff965b":"#ddffa0"; ctx.lineWidth=1; ctx.stroke();
+    if(burning || game.shots.length || game.bursts.length) schedule();
+  }
+  function schedule() { if (game && !frame) frame=requestAnimationFrame(render); }
   function resize() {
     if (!game) return;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); schedule();
+    const dpr=Math.min(devicePixelRatio||1,2);
+    canvas.width=Math.round(innerWidth*dpr); canvas.height=Math.round(innerHeight*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0); updateScroll(); schedule();
   }
-  function aim(event) {
-    if (!game || consoleBox.contains(event.target)) return;
-    game.aim = { x: event.clientX, y: event.clientY };
-    select(targetAt(event.clientX, event.clientY)); schedule();
+  function updateScroll() {
+    if (!game) return;
+    range.value=String(1000*scrollY/Math.max(1,surfaceHeight()-innerHeight));
+    schedule();
   }
-  function fireSelected() {
-    if (!game.selected || !game.health.get(game.selected)) cycle();
-    if (!game.selected) return;
-    game.selected.scrollIntoView({block: "center", behavior: "instant"});
-    shoot(centre(game.selected));
+  function toggleWeapon() {
+    stopFiring(); game.laser=!game.laser;
+    weapon.setAttribute("aria-pressed",String(game.laser));
+    layer.classList.toggle("fire-mode",game.laser);
+    feedback.textContent=game.laser?"Maintenez le tir et balayez la page.":"Cliquez pour creuser un cratère.";
+    schedule();
+  }
+  function enter() {
+    if (game) return;
+    game={width:surfaceWidth(), scroll:scrollY, bands:new Map(), erased:new Set(), score:0,
+      shots:[], bursts:[], laser:false, trigger:null, lastEmbers:-Infinity,lastShot:-Infinity,aim:{x:innerWidth/2,y:innerHeight/3}};
+    document.documentElement.classList.add("canon-active");
+    layer.hidden=false; layer.classList.remove("fire-mode"); weapon.setAttribute("aria-pressed","false");
+    feedback.textContent="Cliquez pour tirer. Flèches pour viser, Espace pour tirer, L pour le laser.";
+    history.replaceState(history.state,"",hash); window.scrollTo({top:0,behavior:"instant"});
+    canvas.focus({preventScroll:true}); resize(); hud();
   }
   function leave() {
     if (!game) return;
-    const { health, scroll } = game;
-    for (const el of health.keys()) el.classList.remove("canon-target", "canon-broken", "canon-aimed", "canon-cracked");
-    game = null; cancelAnimationFrame(frame); frame = 0;
-    layer.hidden = true;
-    document.documentElement.classList.remove("canon-active");
-    if (location.hash === hash) history.replaceState(history.state, "", "#casse-site");
-    window.scrollTo({top: scroll, behavior: "instant"}); start.focus({preventScroll:true});
+    const y=game.scroll;
+    saveRecord(); stopFiring(); clearTimeout(finishTimer); cancelAnimationFrame(frame); frame=0; game=null;
+    document.documentElement.classList.remove("canon-active","canon-cleared","canon-blank");
+    layer.hidden=true;
+    if(location.hash===hash) history.replaceState(history.state,"","#casse-site");
+    window.scrollTo({top:y,behavior:"instant"}); start.focus({preventScroll:true});
   }
-  function enter() {
-    if (game || start.hidden) return;
-    const health = new Map();
-    for (const el of document.querySelectorAll(selector)) {
-      if (!el.getClientRects().length) continue;
-      health.set(el, el.matches("#sculpture, .card, .demolition-poster") ? 2 : 1);
-      el.classList.add("canon-target");
+  canvas.addEventListener("pointerdown",e=>{
+    if (!game || !e.isPrimary || e.button !== 0) return;
+    if(game.won){if(document.documentElement.classList.contains("canon-blank"))leave();return;}
+    canvas.focus({preventScroll:true}); canvas.setPointerCapture(e.pointerId);
+    game.aim={x:e.clientX,y:e.clientY}; begin(e.pointerId);
+  });
+  canvas.addEventListener("pointermove",e=>{
+    if(!game || !e.isPrimary) return;
+    game.aim={x:e.clientX,y:e.clientY}; schedule();
+  });
+  for(const name of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(name,e=>{
+    if(game?.trigger===e.pointerId) stopFiring();
+  });
+  document.addEventListener("keydown",e=>{
+    if(!game || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(e.key==="Escape"){e.preventDefault();leave();return;}
+    if(game.won){
+      if(e.key==="Enter" || e.code==="Space"){
+        e.preventDefault();
+        if(!e.repeat && document.documentElement.classList.contains("canon-blank"))leave();
+      }
+      return;
     }
-    game = { health, score: 0, broken: 0, streak: 0, scroll: scrollY, shots: [], bursts: [], lastShot: -Infinity,
-      selected: null, aim: { x: innerWidth / 2, y: innerHeight / 3 } };
-    document.documentElement.classList.add("canon-active"); layer.hidden = false;
-    next.hidden = fire.hidden = false; stop.textContent = "Quitter";
-    feedback.textContent = "Touchez ou cliquez sur les contours pour tirer. Faites défiler le musée.";
-    history.replaceState(history.state, "", hash);
-    window.scrollTo({top: 0, behavior: "instant"}); next.focus({preventScroll:true});
-    resize(); hud();
-  }
-  document.addEventListener("pointermove", aim, { passive: true });
-  document.addEventListener("click", event => {
-    if (!game || consoleBox.contains(event.target)) return;
-    event.preventDefault(); event.stopImmediatePropagation();
-    shoot({x: event.clientX, y: event.clientY});
-  }, true);
-  document.addEventListener("keydown", event => {
-    if (!game || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === "Escape") { event.preventDefault(); leave(); }
-    if (event.key === "Tab") {
-      event.preventDefault();
-      const buttons = [next, fire, stop].filter(b => !b.hidden);
-      const i = buttons.indexOf(document.activeElement);
-      buttons[(i + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus({preventScroll:true});
+    if(e.key==="Tab"){
+      const items=[canvas,weapon,sound,range,stop];
+      const idx=items.indexOf(document.activeElement);
+      items[(idx+items.length+(e.shiftKey?-1:1))%items.length].focus({preventScroll:true});e.preventDefault();return;
     }
-    if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); cycle(event.key === "ArrowRight" ? 1 : -1); }
-    if (event.code === "Space" && document.activeElement !== stop) {
-      event.preventDefault(); if (!event.repeat) fireSelected();
-    }
-  }, true);
-  window.addEventListener("resize", resize);
-  window.addEventListener("hashchange", () => { if (location.hash === hash) enter(); else leave(); });
-  start.addEventListener("click", enter); next.addEventListener("click", () => cycle());
-  fire.addEventListener("click", fireSelected); stop.addEventListener("click", leave);
-  function ready() { start.hidden = false; if (location.hash === hash) enter(); }
+    if(e.key.toLowerCase()==="l"){if(!e.repeat)toggleWeapon();return;}
+    if(e.target!==canvas) return;
+    if(e.code==="Space"){e.preventDefault();if(!e.repeat)begin("keyboard");return;}
+    const delta={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];
+    if(delta){e.preventDefault();game.aim.x=clamp(game.aim.x+delta[0],0,innerWidth-1);game.aim.y=clamp(game.aim.y+delta[1],0,innerHeight-1);schedule();}
+  },true);
+  window.addEventListener("keyup",e=>{if(e.code==="Space" && game?.trigger==="keyboard")stopFiring();});
+  weapon.addEventListener("click",()=>{toggleWeapon();canvas.focus({preventScroll:true});});
+  sound.addEventListener("click",()=>{
+    muted=!muted; stopFiring(); sound.setAttribute("aria-pressed",String(!muted));
+    sound.textContent=muted?"Son coupé":"Son activé"; if(!muted){wakeAudio();tone(360,480,.12,"sine",.06);}
+  });
+  range.addEventListener("input",()=>{game.previous=null;window.scrollTo({top:range.valueAsNumber/1000*(surfaceHeight()-innerHeight),behavior:"instant"});});
+  window.addEventListener("scroll",updateScroll,{passive:true});
+  window.addEventListener("resize",resize);
+  window.addEventListener("blur",stopFiring);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){stopFiring();saveRecord();}});
+  window.addEventListener("pagehide",saveRecord);
+  window.addEventListener("hashchange",()=>{if(location.hash===hash)enter();else leave();});
+  start.hidden=false; start.addEventListener("click",enter); stop.addEventListener("click",leave);
+  if(location.hash===hash)enter();
   const poster = byId("canon-poster");
-  new ResizeObserver(() => {
+  if (poster) new ResizeObserver(() => {
     const w = poster.clientWidth, h = poster.clientHeight;
     if (!w || !h) return;
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -255,6 +395,4 @@
     brush.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawPlayer(brush, { x: w * .23, y: h + 5, scale: Math.min(h * .013, 5) }, {x: w * .60, y: h * .72}, 0);
   }).observe(poster);
-  if (document.querySelector("#vitrines .card")) ready();
-  else document.addEventListener("museum-ready", ready, {once:true});
 })();
