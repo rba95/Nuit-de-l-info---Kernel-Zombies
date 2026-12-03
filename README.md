@@ -94,3 +94,11 @@ Pour le jury, partagez le [musée](https://kernel-zombies-museum.vercel.app/) et
 | `app/globals.css` | Direction artistique |
 
 Les images des archives viennent de Wikimedia Commons, avec leur crédit dans chaque vitrine.
+
+## Casse-site en première personne
+
+Ouvrir **Casse-site FPS** dans le hall, ou **Entrer en FPS dans cette salle** sur une page de salle. La galerie relie le hall, les cinq salles et la réserve selon les passages du plan. Au clavier, ZQSD ou WASD déplacent le visiteur et les flèches orientent la vue. La souris permet de regarder, le clic ou Espace de tirer et L de sélectionner le laser. Sur mobile, les boutons déplacent le visiteur et un glissement oriente la vue.
+
+Après un tir sur une porte ou une œuvre, appuyer sur Échap puis **Voir l’impact sur le site**. La trace est stockée par surface à des coordonnées relatives. Elle reste au même endroit dans les deux vues, même après un redimensionnement ou un rechargement du même onglet. Le sol, le plafond et les murs de circulation servent de décor. Les anciens modes canon et casse-briques restent accessibles dans [l’arcade](public/arcade/index.html).
+
+Depuis l’accueil ou une salle, **Canon sur la page** permet également de tirer sur le site entier, au canon ou au laser, jusqu’à obtenir une page blanche. Le curseur **Défiler** donne accès au reste de la page pendant le jeu. Échap termine la manche.

@@ -533,6 +533,10 @@ export function paintScene(canvas: HTMLCanvasElement, scene: SceneName, progress
   const frame = canvasFrame(canvas);
   if (!frame) return;
   const { context, width, height } = frame;
+  drawScene(context, width, height, scene, progress, thumbnail);
+}
+
+export function drawScene(context: CanvasRenderingContext2D, width: number, height: number, scene: SceneName, progress: number, thumbnail: boolean) {
   const scale = Math.min(width / 420, height / (thumbnail ? 206 : 238));
   context.save();
   context.translate((width - 420 * scale) / 2, (height - 238 * scale) / 2);
