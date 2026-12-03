@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18181f">
+  <meta name="description" content="Un musée des réussites de l’humanité, de 2006 à 2046. Huit vitrines interactives à explorer avec Kernel Zombies.">
+  <title>Les Archives de demain · Kernel Zombies</title>
+  <link rel="stylesheet" href="musee.css">
+  <link rel="stylesheet" href="casse-site.css">
+  <script src="musee.js" defer></script>
+  <script src="casse-engine.js" defer></script>
+  <script src="casse-site.js" defer></script>
+  <script src="canon.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#plan">Aller au plan du musée</a>
+  <header class="masthead corners">
+    <div class="wrap header-inner">
+      <a class="brand" href="#hall"><span class="mark" aria-hidden="true"></span>Kernel Zombies</a>
+      <nav aria-label="Navigation du musée">
+        <a href="#visite">Visite guidée</a>
+        <a href="#plan">Plan du musée</a>
+        <a href="#carnet">Mon carnet</a>
+        <a class="demolition-link" href="#casse-site">Casse-site</a>
+        <span class="memory" id="memoire" role="meter" aria-label="Mémoire 2046" aria-valuemin="0" aria-valuemax="100" aria-valuenow="84" hidden>MÉMOIRE 2046 : <b id="memoire-valeur">84%</b></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero corners" id="hall" aria-labelledby="titre">
+      <div class="architecture">
+        <div class="wrap hero-inner">
+          <div class="intro">
+            <p class="kicker">Exposition permanente / 2006 — 2046</p>
+            <h1 id="titre"><span>Les Archives</span><em>de demain.</em></h1>
+            <p class="invitation">Vous revenez de 2046. Vos souvenirs s’effacent. Traversez quarante ans de réussites humaines et choisissez ce que vous voulez transmettre.</p>
+            <div class="actions">
+              <a class="button primary exhibit-entry" data-exhibit="0" href="#stardust">Entrer dans le musée</a>
+              <a class="button" href="#plan">Explorer le plan</a>
+            </div>
+          </div>
+          <figure class="sculpture" id="sculpture">
+            <div class="sculpture-viewport">
+              <canvas id="noeud" aria-hidden="true"></canvas>
+              <span class="scanner-label" aria-hidden="true"></span>
+            </div>
+            <figcaption class="mono">Hall · Le nœud de mémoire</figcaption>
+          </figure>
+          <noscript><style>#sculpture{display:none}.hero-inner{display:block}.header-inner nav a[href="#carnet"]{display:none}</style></noscript>
+        </div>
+      </div>
+      <div class="wrap timeline mono" aria-label="Chronologie du musée, de 2006 à 2046">
+        <span>2006</span><i aria-hidden="true"></i>
+        <a class="period" href="#stardust" data-exhibit="0">Archives documentées</a><i aria-hidden="true"></i>
+        <span>2026</span><i aria-hidden="true"></i>
+        <a class="period" href="#plan" data-jump-filter="avenir">Futurs possibles</a><i aria-hidden="true"></i>
+        <span>2046</span>
+      </div>
+    </section>
+
+    <section class="demolition architecture corners" id="casse-site" aria-labelledby="titre-casse-site">
+      <div class="wrap demolition-inner">
+        <div class="demolition-copy">
+          <p class="kicker">Défi Capgemini · Casse-site</p>
+          <h2 id="titre-casse-site">Prière de <em>tout casser.</em></h2>
+          <p>Équipez le canon à pixels et visez le musée lui-même. Faites éclater les titres, les boutons et les vitrines. Passez au laser de feu pour creuser un sillon dans la page.</p>
+          <div class="actions">
+            <button type="button" class="button primary" id="canon-start" hidden>Prendre le canon</button>
+            <button type="button" class="button" data-open-breaker hidden>Casse-briques classique</button>
+          </div>
+          <noscript><p>Activez JavaScript pour jouer au casse-site.</p></noscript>
+        </div>
+        <div class="demolition-poster" aria-hidden="true">
+          <div class="poster-top"><span>les archives de demain.</span><span>×</span></div>
+          <div class="poster-blocks"><span>LE HALL</span><span>LES VITRINES</span><span>2046</span><span>LE FUTUR</span><span class="poster-broken">LE CODE</span><span>LES SOUVENIRS</span></div>
+          <span class="poster-trail"></span><span class="poster-ball"></span>
+          <canvas id="canon-poster"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="plan corners" id="plan" aria-labelledby="titre-plan">
+      <div class="wrap">
+        <p class="kicker">Parcours libre</p>
+        <h2 id="titre-plan" tabindex="-1">Le plan du musée</h2>
+        <div class="filter-bar" hidden>
+          <div class="filters" role="group" aria-label="Filtrer les vitrines par salle">
+            <button type="button" class="pill" data-filter="all" aria-pressed="true">Toutes les salles</button>
+            <button type="button" class="pill" data-filter="sciences" aria-pressed="false">Sciences</button>
+            <button type="button" class="pill" data-filter="planete" aria-pressed="false">Planète</button>
+            <button type="button" class="pill" data-filter="avenir" aria-pressed="false">Futurs possibles</button>
+          </div>
+          <p id="statut" class="mono" role="status">8 vitrines · 2006 — 2046</p>
+        </div>
+        <div class="grid" id="vitrines"></div>
+        <template id="carte-vitrine">
+          <a class="card corners" href="#plan">
+            <canvas class="card-art" aria-hidden="true"></canvas>
+            <time class="date"></time>
+            <div class="label"><small></small><h3></h3></div>
+          </a>
+        </template>
+        <noscript>
+          <div class="no-js-archives">
+            <article id="stardust">
+              <p class="mono">2006 · Archive réelle</p>
+              <h3>Les poussières de Wild 2</h3>
+              <p>En janvier 2006, la capsule de Stardust rapporte sur Terre des grains recueillis près de la comète Wild 2.</p>
+              <details><summary>Pourquoi conserver ces grains ?</summary><p>Un échantillon conservé sur Terre peut être étudié de nouveau, avec des instruments que personne n’avait encore inventés au départ de la sonde.</p></details>
+              <p><a href="https://science.nasa.gov/mission/stardust/">Découvrir la mission Stardust · NASA</a></p>
+            </article>
+            <article id="paris">
+              <p class="mono">2015 · Archive réelle</p>
+              <h3>L’Accord de Paris sur le climat</h3>
+              <p>En décembre 2015, les États adoptent un accord international sur le climat. Son objectif : maintenir le réchauffement bien en dessous de 2 °C et poursuivre les efforts pour le limiter à 1,5 °C.</p>
+              <details><summary>Pourquoi c’est une réussite</summary><p>Se mettre d’accord sur un cap commun est une étape collective. Ce n’est pas une garantie qu’il sera atteint.</p></details>
+              <p><a href="https://unfccc.int/process-and-meetings/the-paris-agreement">Lire la présentation de l’ONU</a></p>
+            </article>
+            <article id="solaire">
+              <p class="mono">2016 · Archive réelle</p>
+              <h3>Un tour du monde au soleil</h3>
+              <p>En juillet 2016, Solar Impulse 2 achève à Abou Dabi un tour du monde par étapes. Ses deux pilotes se sont relayés aux commandes de cet avion électrique.</p>
+              <details><summary>Comment voler après le coucher du soleil ?</summary><p>Le jour, les cellules solaires fournissent aussi de quoi charger les batteries. L’énergie stockée permet à l’avion de poursuivre son vol la nuit.</p></details>
+              <p><a href="https://impulse-foundation.com/newsroom/media-assets/about-the-historic-flight">Le récit du vol · Solar Impulse Foundation</a></p>
+            </article>
+            <article id="m87">
+              <p class="mono">2019 · Archive réelle</p>
+              <h3>L’ombre du trou noir M87*</h3>
+              <p>En avril 2019, la collaboration Event Horizon Telescope dévoile une image reconstruite à partir de mesures radio. Au centre de la galaxie M87, un anneau lumineux entoure une région sombre.</p>
+              <details><summary>Comment observer quelque chose d’aussi petit dans le ciel ?</summary><p>Les équipes synchronisent des radiotélescopes éloignés les uns des autres, puis combinent leurs mesures. La distance entre les instruments permet de distinguer de très fins détails.</p></details>
+              <p><a href="https://www.eso.org/public/news/eso1907/">Voir l’observation · Observatoire européen austral</a></p>
+            </article>
+            <article id="webb">
+              <p class="mono">2022 · Archive réelle</p>
+              <h3>Les premières images de James Webb</h3>
+              <p>Les premières images scientifiques du télescope dévoilent des étoiles en formation qu’on ne voyait pas auparavant à travers la poussière.</p>
+              <details><summary>Pourquoi c’est une réussite</summary><p>En observant en infrarouge, le télescope nous permet de voir des régions du ciel autrement cachées.</p></details>
+              <p><a href="https://science.nasa.gov/mission/webb/webbs-first-images/">Voir les images de la NASA</a></p>
+            </article>
+            <article id="reparer">
+              <p class="mono">2034 · Fiction prospective</p>
+              <h3>Le passeport des objets réparables</h3>
+              <p>Dans un atelier de quartier, une étiquette permet d’identifier la pièce usée d’une bouilloire et de trouver sa notice de remplacement.</p>
+              <details><summary>Ce qu’on pourrait faire dès aujourd’hui</summary><p>Choisir un objet simple et documenter sa réparation avec des photos et des instructions accessibles.</p></details>
+
+            </article>
+            <article id="eau">
+              <p class="mono">2041 · Fiction prospective</p>
+              <h3>Le jardin qui retient la pluie</h3>
+              <p>Une ancienne cour goudronnée devient un jardin creux. Quand il pleut fort, l’eau s’y accumule temporairement puis s’infiltre progressivement dans le sol.</p>
+              <details><summary>Ce qu’on pourrait faire dès aujourd’hui</summary><p>Repérer avec les habitants les endroits où l’eau stagne et interroger la mairie sur les possibilités de végétalisation.</p></details>
+
+            </article>
+            <article id="climatique">
+              <p class="mono">2046 · Fiction prospective</p>
+              <h3>La carte des refuges frais</h3>
+              <p>Un été de canicule, une bibliothèque devient un refuge de quartier. Une carte en ligne et sa version papier indiquent les lieux frais, leurs horaires et leurs accès.</p>
+              <details><summary>Ce qu’on pourrait faire dès aujourd’hui</summary><p>Demander aux habitants quels lieux sont vraiment accessibles, puis tester la carte avec des gens qui n’utilisent pas de smartphone.</p></details>
+
+            </article>
+          </div>
+        </noscript>
+      </div>
+    </section>
+
+    <section class="visit-floor architecture corners" id="visite" aria-labelledby="titre-visite">
+      <div class="wrap">
+        <div class="guide">
+          <div>
+            <p class="kicker">Parcours conseillé · 3 étapes</p>
+            <h2 id="titre-visite">Trois objets,<br>une traversée</h2>
+          </div>
+          <ol>
+            <li><a href="#webb" data-exhibit="2" data-step="1"><span class="step" aria-hidden="true">01</span>Regarder plus loin avec James Webb</a></li>
+            <li><a href="#paris" data-exhibit="1" data-step="2"><span class="step" aria-hidden="true">02</span>Changer d’échelle avec l’Accord de Paris</a></li>
+            <li><a href="#climatique" data-exhibit="5" data-step="3"><span class="step" aria-hidden="true">03</span>Imaginer un refuge climatique en 2046</a></li>
+          </ol>
+        </div>
+        <noscript><p>Le carnet et le jeu de mémoire sont disponibles avec JavaScript.</p></noscript>
+        <div class="atelier" hidden>
+          <section class="atelier-panel" id="carnet" aria-labelledby="titre-carnet">
+            <p class="kicker">Carnet de visite</p>
+            <h2 id="titre-carnet" tabindex="-1">Mes souvenirs</h2>
+            <p id="compte" role="status">Votre carnet est vide.</p>
+            <ul id="souvenirs"></ul>
+            <button type="button" id="exporter" class="button primary" disabled>Télécharger mon carnet</button>
+            <p id="stockage">Votre carnet est enregistré dans ce navigateur.</p>
+          </section>
+          <section class="atelier-panel" id="defi" aria-labelledby="titre-defi">
+            <p class="kicker">Jeu de mémoire</p>
+            <h2 id="titre-defi">À quelle date ?</h2>
+            <p class="quiz-intro">Trois archives réelles. Saurez-vous retrouver leurs dates ?</p>
+            <div id="epreuve" hidden>
+              <p id="manche" class="mono"></p>
+              <h3 id="question" tabindex="-1"></h3>
+              <div id="reponses" role="group" aria-label="Années proposées"></div>
+              <p id="verdict" role="status"></p>
+              <button type="button" id="suite" class="button" hidden></button>
+            </div>
+            <button type="button" id="commencer" class="button primary">Commencer le défi</button>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>Kernel Zombies · Nuit de l’Info 2026</span>
+      <a href="#hall">Retour au hall</a>
+    </div>
+  </footer>
+
+  <dialog id="vitrine" aria-labelledby="vitrine-titre">
+    <div class="dialog-bar">
+      <p class="mono" id="room"></p>
+      <button type="button" class="button close" id="fermer">Fermer <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="dialog-layout">
+      <section id="stage" class="stage" aria-label="Animation de la vitrine">
+        <button type="button" id="glass" class="glass" aria-label="Rejouer la scène" aria-describedby="scene-caption"><canvas id="object" aria-hidden="true"></canvas></button>
+        <div class="scrubber">
+          <label for="avancement" class="sr-only">Avancement de l’animation</label>
+          <input type="range" id="avancement" min="0" max="100" value="0">
+        </div>
+        <div class="console actions">
+          <button type="button" id="play" class="button violet"></button>
+          <button type="button" id="pause" class="button">Pause</button>
+          <button type="button" id="garder" class="button" aria-label="Garder dans mon carnet" aria-pressed="false"><span id="garder-label">Garder dans mon carnet</span><span class="switch" aria-hidden="true"></span></button>
+        </div>
+        <div class="scene-note">
+          <p class="mono" id="scene-step"></p>
+          <p id="scene-caption"></p>
+        </div>
+      </section>
+      <div class="cartel" id="cartel">
+        <p class="kicker" id="piece-meta"></p>
+        <h2 id="vitrine-titre" tabindex="-1"></h2>
+        <p id="story"></p>
+        <details id="piece-details">
+          <summary id="piece-summary"></summary>
+          <p id="piece-details-text"></p>
+        </details>
+        <p class="source" id="source"><a id="source-link" href="#plan"></a></p>
+        <nav class="actions" id="dialog-nav" aria-label="Navigation entre les vitrines">
+          <a id="precedente" class="button" href="#plan">Précédente</a>
+          <a id="suivante" class="button primary" href="#transmission">Vitrine suivante</a>
+        </nav>
+        <div class="actions sortie" id="sortie" hidden>
+          <a href="#carnet" class="button primary">Ouvrir mon carnet</a>
+          <a href="#defi" class="button">Jouer au défi</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="canon-layer" hidden>
+    <canvas id="canon-view" tabindex="0" aria-label="Visée libre. Flèches pour viser, Espace pour tirer, L pour changer d’arme. Page suivante et Page précédente pour défiler. Échap pour restaurer."></canvas>
+    <aside id="canon-console" aria-label="Commandes du canon à pixels">
+      <div class="canon-counts"><strong><span id="canon-score">0</span> pts</strong><span id="canon-count"></span><span id="canon-best"></span></div>
+      <p id="canon-feedback" role="status"></p>
+      <label class="canon-scroll">Défiler <input id="canon-scroll" type="range" min="0" max="1000" value="0"></label>
+      <div class="canon-actions"><button type="button" id="canon-weapon" aria-pressed="false">Laser de feu</button><button type="button" id="canon-sound" aria-pressed="true">Son activé</button><button type="button" id="canon-stop">Quitter</button></div>
+    </aside>
+  </div>
+  <dialog id="demolition-game" aria-labelledby="breaker-title" aria-describedby="breaker-description">
+    <header class="breaker-topbar">
+      <div class="breaker-brand"><span class="breaker-symbol" aria-hidden="true">◩</span><div><h2 id="breaker-title">Casse-archives</h2><p>Kernel Zombies · Défi Casse-site</p></div></div>
+      <div class="breaker-tools">
+        <button type="button" id="breaker-sound" aria-pressed="false" aria-label="Activer le son">Son : non</button>
+        <button type="button" id="breaker-pause" disabled>Pause</button>
+        <button type="button" id="breaker-close" aria-label="Fermer le jeu et revenir au musée">Quitter <span aria-hidden="true">×</span></button>
+      </div>
+    </header>
+    <div class="breaker-layout">
+      <div class="breaker-main">
+        <div class="breaker-hud" aria-label="Tableau de score">
+          <div><span>Score</span><strong id="breaker-score">000 000</strong></div>
+          <div><span>Manche</span><strong id="breaker-level">01 / 03</strong></div>
+          <div><span>Vies</span><strong id="breaker-lives" aria-label="3 vies">● ● ●</strong></div>
+          <div class="breaker-combo"><span>Combo</span><strong id="breaker-combo">×1</strong></div>
+        </div>
+        <div class="breaker-arena" id="breaker-arena">
+          <canvas id="breaker-canvas" tabindex="0" aria-label="Terrain du casse-site. Flèches gauche et droite pour la raquette. Espace pour lancer la balle ou déclencher l’onde de choc. P pour mettre en pause." aria-describedby="breaker-description"></canvas>
+          <div class="breaker-overlay" id="breaker-overlay">
+            <div class="breaker-overlay-content">
+              <p class="breaker-eyebrow" id="breaker-eyebrow">Une balle. Un site. Zéro scrupule.</p>
+              <h3 id="breaker-heading">Tout casser.<br><em>Pour mieux garder.</em></h3>
+              <p id="breaker-description">Le bug de 2046 a figé le musée. Brisez ses éléments, récupérez les souvenirs et reconstruisez les Archives de demain.</p>
+              <fieldset id="breaker-modes"><legend>Votre façon de casser</legend><label><input type="radio" name="breaker-mode" value="arcade" checked><span>Arcade<small>3 vies · ça accélère</small></span></label><label><input type="radio" name="breaker-mode" value="detente"><span>Balade<small>5 vies · raquette large</small></span></label></fieldset>
+              <button type="button" class="breaker-primary" id="breaker-action">Casser le site</button>
+              <p class="breaker-overlay-note" id="breaker-note">Déplacez la raquette avec la souris, le doigt ou les flèches.</p>
+              <a class="breaker-return" id="breaker-return" href="#casse-site" hidden>Retour au musée reconstruit</a>
+            </div>
+          </div>
+          <div class="breaker-toast" id="breaker-toast" aria-live="polite" role="status"></div>
+          <div class="breaker-effect" id="breaker-effect" hidden></div>
+        </div>
+        <div class="breaker-bottom">
+          <span class="breaker-control-hint"><kbd>←</kbd><kbd>→</kbd> Bouger <span>·</span> <kbd>Espace</kbd> Lancer / onde <span>·</span> <kbd>P</kbd> Pause</span>
+          <button type="button" class="breaker-pulse" id="breaker-pulse" disabled><span id="breaker-charge-fill"></span><span id="breaker-charge-label">Onde de choc · 0 %</span></button>
+        </div>
+        <p id="breaker-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <aside class="breaker-sidebar">
+        <div class="breaker-mission"><p class="breaker-eyebrow">Le chantier</p><h3 id="breaker-mission-title">On attaque la façade.</h3><p id="breaker-mission-text">Le titre, la navigation et les murs du musée deviennent votre terrain de jeu.</p><div class="breaker-progress"><span id="breaker-progress-fill"></span></div><p class="breaker-small" id="breaker-progress-text">Le vrai musée sert de matière première.</p></div>
+        <div class="breaker-loot"><p class="breaker-eyebrow">Attrapez ce qui tombe</p><p><b class="loot-wide">↔</b><span>Grand angle<small>Raquette élargie · 12 s</small></span></p><p><b class="loot-multi">●</b><span>Écho<small>Trois balles à la fois</small></span></p><p><b class="loot-slow">≈</b><span>Temps suspendu<small>Balles ralenties · 8 s</small></span></p></div>
+        <div class="breaker-tip"><p class="breaker-eyebrow">Le petit truc</p><p>Le bord de la raquette donne de l’angle. Enchaînez les briques pour monter le combo. L’onde de choc frappe les briques proches de la balle.</p></div>
+        <div class="breaker-record"><span>Votre record sur ce navigateur</span><strong id="breaker-best">000 000</strong><small id="breaker-storage">Records séparés pour Arcade et Balade.</small></div>
+      </aside>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="catalogue">
+  {
+  "periode": {
+    "debut": 2006,
+    "fin": 2046
+  },
+  "vitrines": [
+    {
+      "id": 0,
+      "slug": "stardust",
+      "annee": 2006,
+      "salle": "sciences",
+      "nature": "Archive réelle",
+      "titre": "Les poussières de Wild 2",
+      "objet": "Grain cométaire",
+      "resume": "En janvier 2006, la capsule de Stardust rapporte sur Terre des grains recueillis près de la comète Wild 2.",
+      "question": "Pourquoi conserver ces grains ?",
+      "complement": "Un échantillon conservé sur Terre peut être étudié de nouveau, avec des instruments que personne n’avait encore inventés au départ de la sonde.",
+      "source": {
+        "url": "https://science.nasa.gov/mission/stardust/",
+        "label": "Découvrir la mission Stardust · NASA"
+      },
+      "geste": "Capturer un grain",
+      "legende": "Le grain ralentit dans l’aérogel et laisse une trace qui permet de le retrouver.",
+      "etapes": [
+        "Approche",
+        "Capture",
+        "Trace du grain"
+      ],
+      "couleur": "#51e4fb"
+    },
+    {
+      "id": 1,
+      "slug": "paris",
+      "annee": 2015,
+      "salle": "planete",
+      "nature": "Archive réelle",
+      "titre": "L’Accord de Paris sur le climat",
+      "objet": "Feuillet diplomatique",
+      "resume": "En décembre 2015, les États adoptent un accord international sur le climat. Son objectif : maintenir le réchauffement bien en dessous de 2 °C et poursuivre les efforts pour le limiter à 1,5 °C.",
+      "question": "Pourquoi c’est une réussite",
+      "complement": "Se mettre d’accord sur un cap commun est une étape collective. Ce n’est pas une garantie qu’il sera atteint.",
+      "source": {
+        "url": "https://unfccc.int/process-and-meetings/the-paris-agreement",
+        "label": "Lire la présentation de l’ONU"
+      },
+      "geste": "Réunir les engagements",
+      "legende": "Les trajectoires convergent vers un objectif commun. Sa mise en œuvre dépend des politiques menées.",
+      "etapes": [
+        "Négociations",
+        "Convergence",
+        "Objectif commun"
+      ],
+      "couleur": "#65f4af"
+    },
+    {
+      "id": 6,
+      "slug": "solaire",
+      "annee": 2016,
+      "salle": "planete",
+      "nature": "Archive réelle",
+      "titre": "Un tour du monde au soleil",
+      "objet": "Avion solaire",
+      "resume": "En juillet 2016, Solar Impulse 2 achève à Abou Dabi un tour du monde par étapes. Ses deux pilotes se sont relayés aux commandes de cet avion électrique.",
+      "question": "Comment voler après le coucher du soleil ?",
+      "complement": "Le jour, les cellules solaires fournissent aussi de quoi charger les batteries. L’énergie stockée permet à l’avion de poursuivre son vol la nuit.",
+      "source": {
+        "url": "https://impulse-foundation.com/newsroom/media-assets/about-the-historic-flight",
+        "label": "Le récit du vol · Solar Impulse Foundation"
+      },
+      "geste": "Passer du jour à la nuit",
+      "legende": "Le soleil alimente les moteurs et charge les batteries. La nuit, les réserves prennent le relais.",
+      "etapes": [
+        "Ensoleillement",
+        "Recharge",
+        "Vol sur batterie"
+      ],
+      "couleur": "#ffc97f"
+    },
+    {
+      "id": 7,
+      "slug": "m87",
+      "annee": 2019,
+      "salle": "sciences",
+      "nature": "Archive réelle",
+      "titre": "L’ombre du trou noir M87*",
+      "objet": "Réseau de radiotélescopes",
+      "resume": "En avril 2019, la collaboration Event Horizon Telescope dévoile une image reconstruite à partir de mesures radio. Au centre de la galaxie M87, un anneau lumineux entoure une région sombre.",
+      "question": "Comment observer quelque chose d’aussi petit dans le ciel ?",
+      "complement": "Les équipes synchronisent des radiotélescopes éloignés les uns des autres, puis combinent leurs mesures. La distance entre les instruments permet de distinguer de très fins détails.",
+      "source": {
+        "url": "https://www.eso.org/public/news/eso1907/",
+        "label": "Voir l’observation · Observatoire européen austral"
+      },
+      "geste": "Combiner les observations",
+      "legende": "Les astronomes combinent les signaux des radiotélescopes pour reconstruire une image à haute résolution.",
+      "etapes": [
+        "Mesures radio",
+        "Combinaison",
+        "Anneau lumineux"
+      ],
+      "couleur": "#ff9f56"
+    },
+    {
+      "id": 2,
+      "slug": "webb",
+      "annee": 2022,
+      "salle": "sciences",
+      "nature": "Archive réelle",
+      "titre": "Les premières images de James Webb",
+      "objet": "Miroir segmenté",
+      "resume": "Les premières images scientifiques du télescope dévoilent des étoiles en formation qu’on ne voyait pas auparavant à travers la poussière.",
+      "question": "Pourquoi c’est une réussite",
+      "complement": "En observant en infrarouge, le télescope nous permet de voir des régions du ciel autrement cachées.",
+      "source": {
+        "url": "https://science.nasa.gov/mission/webb/webbs-first-images/",
+        "label": "Voir les images de la NASA"
+      },
+      "geste": "Aligner les miroirs",
+      "legende": "Les dix-huit segments travaillent ensemble pour former une seule image.",
+      "etapes": [
+        "Segments séparés",
+        "Alignement",
+        "Image au foyer"
+      ],
+      "couleur": "#ffd48b"
+    },
+    {
+      "id": 3,
+      "slug": "reparer",
+      "annee": 2034,
+      "salle": "avenir",
+      "nature": "Fiction prospective",
+      "titre": "Le passeport des objets réparables",
+      "objet": "Étiquette de réparation",
+      "resume": "Dans un atelier de quartier, une étiquette permet d’identifier la pièce usée d’une bouilloire et de trouver sa notice de remplacement.",
+      "question": "Ce qu’on pourrait faire dès aujourd’hui",
+      "complement": "Choisir un objet simple et documenter sa réparation avec des photos et des instructions accessibles.",
+      "source": null,
+      "geste": "Réparer la bouilloire",
+      "legende": "Le passeport identifie la pièce défaillante. Une pièce compatible prend sa place.",
+      "etapes": [
+        "Diagnostic",
+        "Pièce compatible",
+        "Pièce remplacée"
+      ],
+      "couleur": "#dbaefb"
+    },
+    {
+      "id": 4,
+      "slug": "eau",
+      "annee": 2041,
+      "salle": "avenir",
+      "nature": "Fiction prospective",
+      "titre": "Le jardin qui retient la pluie",
+      "objet": "Coupe du jardin",
+      "resume": "Une ancienne cour goudronnée devient un jardin creux. Quand il pleut fort, l’eau s’y accumule temporairement puis s’infiltre progressivement dans le sol.",
+      "question": "Ce qu’on pourrait faire dès aujourd’hui",
+      "complement": "Repérer avec les habitants les endroits où l’eau stagne et interroger la mairie sur les possibilités de végétalisation.",
+      "source": null,
+      "geste": "Faire tomber la pluie",
+      "legende": "Le creux recueille le ruissellement. L’eau traverse ensuite les couches du sol.",
+      "etapes": [
+        "Averse",
+        "Rétention",
+        "Infiltration"
+      ],
+      "couleur": "#95ebba"
+    },
+    {
+      "id": 5,
+      "slug": "climatique",
+      "annee": 2046,
+      "salle": "avenir",
+      "nature": "Fiction prospective",
+      "titre": "La carte des refuges frais",
+      "objet": "Carte pliée",
+      "resume": "Un été de canicule, une bibliothèque devient un refuge de quartier. Une carte en ligne et sa version papier indiquent les lieux frais, leurs horaires et leurs accès.",
+      "question": "Ce qu’on pourrait faire dès aujourd’hui",
+      "complement": "Demander aux habitants quels lieux sont vraiment accessibles, puis tester la carte avec des gens qui n’utilisent pas de smartphone.",
+      "source": null,
+      "geste": "Trouver un refuge",
+      "legende": "Le trajet relie le domicile à la bibliothèque, un lieu frais accessible dans ce quartier fictif.",
+      "etapes": [
+        "Départ du domicile",
+        "Trajet à pied",
+        "Arrivée à la bibliothèque"
+      ],
+      "couleur": "#9ae3ff"
+    }
+  ]
+}
+  </script>
+</body>
+</html>

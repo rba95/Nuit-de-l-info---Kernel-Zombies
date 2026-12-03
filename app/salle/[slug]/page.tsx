@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DamageLayer from "@/components/DamageLayer";
 import { notFound } from "next/navigation";
 import { creationsOf, itemsOf, pieceById, rooms, type RoomId } from "@/lib/museum";
 import PieceArt from "@/components/PieceArt";
@@ -50,6 +51,7 @@ export default async function RoomPage({ params }: Props) {
             <p className="room-intro" data-reveal>
               {room.intro}
             </p>
+            <Link href={`/fps?salle=${room.id}`} className="button">Entrer en FPS dans cette salle</Link>
             <dl className="hero-stats mono" data-reveal>
               <div>
                 <dt>Pièces</dt>
@@ -82,8 +84,9 @@ export default async function RoomPage({ params }: Props) {
             seen.add(it.year);
             return (
               <li key={it.id} id={it.id} className="exhibit" data-year={first ? it.year : undefined}>
-                <a className="exhibit-media corners" href={`#piece-${it.id}`} data-clip data-parallax data-cursor={pieceById(it.id)?.vitrine ? "Animer" : "Ouvrir"}>
+                <a id={`trace-${it.id}`} className="exhibit-media corners" href={`#piece-${it.id}`} data-clip data-parallax data-cursor={pieceById(it.id)?.vitrine ? "Animer" : "Ouvrir"}>
                   <PieceArt piece={pieceById(it.id)!} />
+                  <DamageLayer surface={it.id}/>
                   <span className="exhibit-open mono">{pieceById(it.id)?.vitrine ? "▶ Animer la vitrine" : "Ouvrir la vitrine"}</span>
                 </a>
                 <div className="exhibit-text">

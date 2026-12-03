@@ -5,6 +5,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import TimelineRail from "@/components/TimelineRail";
 import MuseumState from "@/components/MuseumState";
 import VitrineDialog from "@/components/VitrineDialog";
+import PageCannon from "@/components/PageCannon";
 import "./globals.css";
 
 const display = Inter({ subsets: ["latin"], variable: "--f-display", display: "swap" });
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" style={{ colorScheme: "dark" }} className={`${display.variable} ${serif.variable} ${mono.variable}`}>
+      <head><link rel="stylesheet" href="/arcade/canon.css" /></head>
       <body>
         <noscript>
           <style>{`.loader{display:none}`}</style>
@@ -33,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <TimelineRail />
           {children}
           <VitrineDialog />
+          <PageCannon />
         </MuseumState>
         <div className="grain" aria-hidden="true" />
         <div className="cursor" aria-hidden="true">

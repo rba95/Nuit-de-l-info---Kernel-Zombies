@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DamageLayer from "@/components/DamageLayer";
 import { creations, guide, items, itemsOf, pieceById, pieces, rooms, roomById, type RoomId } from "@/lib/museum";
 import HomeMotion from "@/components/HomeMotion";
 import FutureWing from "@/components/FutureWing";
@@ -62,6 +63,7 @@ export default function Home() {
                   <a className="button" href="#plan">
                     Explorer le plan
                   </a>
+                  <Link className="button" href="/fps">Visiter en FPS</Link>
                 </div>
               </div>
               <Knot />
@@ -143,13 +145,14 @@ export default function Home() {
               return (
                 <li key={r.id} data-reveal>
                   <Link href={`/salle/${r.id}`} className="door" style={{ ["--room" as string]: r.color }} data-cursor="Entrer">
-                    <span className="door-arch">
+                    <span className="door-arch" id={`trace-porte-${r.id}`}>
                       <ExhibitImage item={cover} credit={false} />
                       <span className="door-leaf door-leaf-l" aria-hidden="true" />
                       <span className="door-leaf door-leaf-r" aria-hidden="true" />
                       <span className="door-letter" aria-hidden="true">
                         {r.door}
                       </span>
+                      <DamageLayer surface={"porte-"+r.id}/>
                     </span>
                     <span className="door-info">
                       <span className="mono">
@@ -192,6 +195,7 @@ export default function Home() {
                   <li key={p.id} className="fcard" data-y={p.year} data-year={first ? p.year : undefined} style={{ ["--room" as string]: r.color }}>
                     <a className="card corners" href={`#piece-${p.id}`} data-cursor={p.vitrine ? "Animer" : "Ouvrir"}>
                       <PieceArt piece={p} className="card-art" />
+                      <DamageLayer surface={p.id}/>
                       <time className="date" dateTime={String(p.year)}>
                         {p.year}
                       </time>

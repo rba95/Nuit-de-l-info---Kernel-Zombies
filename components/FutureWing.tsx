@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type Creation, roomById, rooms } from "@/lib/museum";
 import GenArt from "./GenArt";
+import DamageLayer from "./DamageLayer";
 import PieceArt from "./PieceArt";
 import { useMuseum } from "./MuseumState";
 import { pieceById } from "@/lib/museum";
@@ -135,7 +136,8 @@ export default function FutureWing({
           const room = roomById(c.room);
           return (
             <li key={c.id} className="relic" style={{ ["--m" as string]: m / 100, ["--room" as string]: room.color }} data-cursor="Se souvenir">
-              <a className="relic-art" href={`#piece-${c.id}`} aria-label={`Ouvrir la vitrine : ${c.title}`} data-cursor="Ouvrir">
+              <a className="relic-art" id={`trace-${c.id}`} href={`#piece-${c.id}`} aria-label={`Ouvrir la vitrine : ${c.title}`} data-cursor="Ouvrir">
+                <DamageLayer surface={c.id}/>
                 <PieceArt piece={pieceById(c.id)!} />
               </a>
               <div className="relic-top mono">
