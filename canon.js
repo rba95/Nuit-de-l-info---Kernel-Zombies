@@ -127,11 +127,18 @@
   function band(index) {
     if (game.bands.has(index)) return game.bands.get(index);
     const tile = document.createElement("canvas");
-    tile.width = Math.ceil(game.width / 2); tile.height = bandHeight / 2;
+    const density = Math.min(1, 1200 / game.width);
+    tile.width = Math.ceil(game.width * density); tile.height = Math.ceil(bandHeight * density);
     const brush = tile.getContext("2d");
-    brush.scale(tile.width / game.width, .5);
+    brush.scale(tile.width / game.width, tile.height / bandHeight);
     brush.translate(0, -index * bandHeight);
-    const item = {tile, brush};
+    // Le fond blanc est commun à toutes les brèches. Une nouvelle paroi ne
+    // doit jamais repeindre un morceau déjà arraché par un impact voisin.
+    const floor = document.createElement("canvas");
+    floor.width = tile.width; floor.height = tile.height;
+    const backing = floor.getContext("2d");
+    backing.setTransform(brush.getTransform());
+    const item = {tile, brush, floor, backing};
     game.bands.set(index, item);
     return item;
   }
@@ -141,46 +148,85 @@
   function screenPoint(point) {
     return { x: point.x * surfaceWidth() / game.width - scrollX, y: point.y - scrollY };
   }
-  // Même empreinte pour les pixels et le score. Repasser sur le blanc ne rapporte rien.
+  function polygon(vertices) {
+    const path = new Path2D();
+    path.moveTo(vertices[0].x, vertices[0].y);
+    for (const point of vertices.slice(1)) path.lineTo(point.x, point.y);
+    path.closePath();
+    return path;
+  }
+
+  function paintFracture(brush, tip, dx, dy, length) {
+    const joint = {x: tip.x + length * (.44*dx - .14*dy), y: tip.y + length * (.44*dy + .14*dx)};
+    const end = {x:tip.x + length*dx, y:tip.y + length*dy};
+    brush.fillStyle = "#14121edb";
+    brush.fill(polygon([tip, joint, end, {x:joint.x+2*dy,y:joint.y-2*dx}, {x:tip.x+4*dy,y:tip.y-4*dx}]));
+    const seam = new Path2D();
+    seam.moveTo(tip.x,tip.y); seam.lineTo(joint.x,joint.y); seam.lineTo(end.x,end.y);
+    seam.moveTo(joint.x,joint.y);
+    seam.lineTo(joint.x+(dx-dy)*length*.3, joint.y+(dy+dx)*length*.3);
+    brush.strokeStyle = "#dfd6ed8c"; brush.lineWidth = 1.15; brush.stroke(seam);
+  }
+
   function damage(p, radius, laser) {
     const height = surfaceHeight();
-    const outline = new Path2D();
-    const edges = Array.from({length: 24}, (_, i) =>
-      radius * (.94 + .06 * Math.sin(i * 5 + p.x * .007 + p.y * .009)));
-    edges.forEach((r, i) => {
-      const a = i * Math.PI / 12;
-      const x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r;
-      if (!i) outline.moveTo(x, y); else outline.lineTo(x, y);
-    });
-    outline.closePath();
-    const pad = radius + 24;
+    const count = laser ? 36 : 31;
+    const phase = p.x * .089 + p.y * .053;
+    const lip = [], ledge = [], foot = [], shadow = [];
+    let extent = 0;
+    for (let j = 0; j < count; j++) {
+      const a = j * Math.PI * 2 / count;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const grain = Math.sin(j * 73.37 + phase) * 1564.31;
+      const noise = grain - Math.floor(grain);
+      const r = laser ? radius * (.96 + .015*Math.sin(a*5 + phase)) :
+        radius * (.87 + .07*Math.sin(a*3+phase) + .06*Math.cos(a*5-phase) + .13*(noise-.5));
+      const depth = laser ? 4 : radius * (.07 + .075*noise + .05*Math.max(0,-dy));
+      extent = Math.max(extent, r);
+      const shade = laser ? 1.5 : radius*(.035 + .16*Math.max(0, -dy*.85-dx*.4));
+      foot.push({x:p.x+(r-shade)*dx, y:p.y+(r-shade)*dy});
+      shadow.push({x:p.x+r*dx, y:p.y+r*dy});
+      ledge.push({x:p.x+(r+depth*.7)*dx, y:p.y+(r+depth*.7)*dy});
+      lip.push({x:p.x+(r+depth)*dx, y:p.y+(r+depth)*dy});
+    }
+    const opening = polygon(foot), rim = polygon(lip);
+    const pad = radius * 1.65 + 12;
     for (let i = Math.max(0, Math.floor((p.y-pad)/bandHeight)); i <= Math.floor(Math.min(height-1,p.y+pad)/bandHeight); i++) {
-      const {brush} = band(i);
+      const {brush,backing} = band(i);
       brush.save();
-      brush.globalCompositeOperation = "destination-over";
-      brush.strokeStyle = laser ? "#3d201a" : "#392c49"; brush.lineWidth = laser ? 16 : 9;
-      brush.stroke(outline);
-      for (let j = 0; j < 8; j++) {
-        const a = j * Math.PI / 4 + .25;
-        const x = p.x + Math.cos(a) * radius, y = p.y + Math.sin(a) * radius;
-        brush.beginPath(); brush.moveTo(x, y); brush.lineTo(x + Math.cos(a+.35)*8, y+Math.sin(a+.35)*8);
-        brush.lineTo(x+Math.cos(a)*21, y+Math.sin(a)*21);
-        brush.strokeStyle = laser ? "#e76d2d" : "#b5a2c2"; brush.lineWidth = 1.8; brush.stroke();
+      brush.lineJoin = "round";
+      if (laser) {
+        brush.strokeStyle = "#291914b8"; brush.lineWidth = 10; brush.stroke(rim);
+        brush.fillStyle = "#763e2c"; brush.fill(rim);
+        brush.strokeStyle = "#eda269"; brush.lineWidth = 2.6; brush.stroke(opening);
+      } else {
+        brush.fillStyle = "#60566b"; brush.fill(rim);
+        for (let j=0; j<count; j++) {
+          const k=(j+1)%count, a=j*2*Math.PI/count;
+          // Une lumière en haut à gauche fait ressortir les facettes de la tranche.
+          const light=Math.round(48+23*Math.cos(a-.9)+8*Math.sin(j*13+phase));
+          brush.fillStyle="hsl(265 12% "+light+"%)";
+          brush.fill(polygon([lip[j],lip[k],ledge[k],ledge[j]]));
+          brush.fillStyle="hsl(260 9% "+(light+19)+"%)";
+          brush.fill(polygon([ledge[j],ledge[k],shadow[k],shadow[j]]));
+          const cast = brush.createLinearGradient(shadow[j].x,shadow[j].y,foot[j].x,foot[j].y);
+          cast.addColorStop(0,"#aaa4af"); cast.addColorStop(.45,"#e3dfe6"); cast.addColorStop(1,"white");
+          brush.fillStyle=cast;
+          brush.fill(polygon([shadow[j],shadow[k],foot[k],foot[j]]));
+          if (j%6===1) paintFracture(brush,lip[j],Math.cos(a),Math.sin(a),radius*(.18+.15*Math.abs(Math.sin(j+phase))));
+        }
       }
-      brush.globalCompositeOperation = "source-over";
-      brush.fillStyle = "#fff"; brush.fill(outline);
       brush.restore();
+      backing.fillStyle = "#fff"; backing.fill(opening);
     }
     const columns = Math.ceil(game.width / cell);
     let fresh = 0;
-    for (let row = Math.max(0, Math.floor((p.y-radius)/cell)); row <= Math.floor(Math.min(height-1,p.y+radius)/cell); row++) {
-      for (let col = Math.max(0,Math.floor((p.x-radius)/cell)); col <= Math.floor(Math.min(game.width-1,p.x+radius)/cell); col++) {
-        const dx = (col+.5)*cell-p.x, dy = (row+.5)*cell-p.y;
-        const angle = (Math.atan2(dy,dx) + Math.PI*2) % (Math.PI*2);
-        const slot = angle * 12/Math.PI, j = Math.floor(slot);
-        const r = edges[j] + (edges[(j+1)%24]-edges[j])*(slot-j);
+    for (let row = Math.max(0, Math.floor((p.y-extent)/cell)); row <= Math.floor(Math.min(height-1,p.y+extent)/cell); row++) {
+      for (let col = Math.max(0,Math.floor((p.x-extent)/cell)); col <= Math.floor(Math.min(game.width-1,p.x+extent)/cell); col++) {
         const id = row*columns+col;
-        if (dx*dx+dy*dy <= r*r && !game.erased.has(id)) { game.erased.add(id); fresh++; }
+        if (!game.erased.has(id) && ink.isPointInPath(opening,(col+.5)*cell,(row+.5)*cell)) {
+          game.erased.add(id); fresh++;
+        }
       }
     }
     const points = fresh * 2;
@@ -211,8 +257,8 @@
   }
   function punch(p, r, laser, now) {
     const points = damage(p,r,laser);
-    if (!laser || now - game.lastEmbers > 85) {
-      game.bursts.push({p, laser, points, at:now}); game.lastEmbers = now;
+    if (points && (!laser || now - game.lastEmbers > 85)) {
+      game.bursts.push({p, laser, points, radius:r, at:now}); game.lastEmbers = now;
     }
     if (!laser) {
       tone(185, 42, .16, "triangle", .10);
@@ -264,8 +310,12 @@
     });
     if (game.won) { schedule(); return; }
     for (let i=Math.floor(scrollY/bandHeight);i<=Math.floor((scrollY+innerHeight)/bandHeight);i++) {
-      const tile=game.bands.get(i)?.tile;
-      if (tile) ctx.drawImage(tile,-scrollX,i*bandHeight-scrollY,surfaceWidth(),bandHeight);
+      const strip=game.bands.get(i);
+      if (strip) {
+        const y=i*bandHeight-scrollY, width=surfaceWidth();
+        ctx.drawImage(strip.tile,-scrollX,y,width,bandHeight);
+        ctx.drawImage(strip.floor,-scrollX,y,width,bandHeight);
+      }
     }
     const pose=character(), gun=cannon(game.aim,pose);
     drawPlayer(ctx,pose,game.aim,quiet()?0:Math.max(0,1-(now-game.lastShot)/165)*pose.scale);
@@ -283,10 +333,16 @@
       if(t>=1) return false;
       const p=screenPoint(b.p);
       ctx.save(); ctx.globalAlpha=1-t;
-      if (!quiet()) for (let i=0;i<10;i++) {
-        const a=i*2.4, d=(25+i*6)*t;
-        ctx.fillStyle=b.laser ? (i%2?"#ff722f":"#ffdc90") : (i%2?"#bda2ea":"#d7ff83");
-        ctx.fillRect(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d+18*t*t,4,4);
+      if (!quiet()) for (let i=0;i<(b.laser?7:15);i++) {
+        const a=i*2.4 + b.p.x*.013;
+        const distance=b.radius*(b.laser ? .80 : .89) + t*(22+i*3);
+        const size=b.laser?2:3+i%5;
+        ctx.save();
+        ctx.translate(p.x+Math.cos(a)*distance,p.y+Math.sin(a)*distance+72*t*t);
+        ctx.rotate(a+(i%2?1:-1)*t*3);
+        ctx.fillStyle=b.laser ? (i%2?"#ff812e":"#ffe39b") : (i%2?"#83788e":"#d9d3dd");
+        ctx.beginPath(); ctx.moveTo(-size,0); ctx.lineTo(size*.5,-size*.6);
+        ctx.lineTo(size*.9,size*.4); ctx.closePath(); ctx.fill(); ctx.restore();
       }
       if (!b.laser && b.points) {
         ctx.font="bold 18px monospace"; ctx.fillStyle="#393043"; ctx.fillText("+"+b.points,p.x+10,p.y-12);
