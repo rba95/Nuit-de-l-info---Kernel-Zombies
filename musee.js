@@ -1079,6 +1079,7 @@ function startMuseum({ periode, vitrines }) {
   route();
   paintHall();
   wakeHall();
+  document.dispatchEvent(new Event("museum-ready"));
 }
 
 function validCatalogue(remote, offline) {

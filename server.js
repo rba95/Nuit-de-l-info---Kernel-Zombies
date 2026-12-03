@@ -12,7 +12,8 @@ const files = new Map([
   ["/musee.js", ["musee.js", "text/javascript; charset=utf-8"]],
   ["/casse-site.css", ["casse-site.css", "text/css; charset=utf-8"]],
   ["/casse-engine.js", ["casse-engine.js", "text/javascript; charset=utf-8"]],
-  ["/casse-site.js", ["casse-site.js", "text/javascript; charset=utf-8"]]
+  ["/casse-site.js", ["casse-site.js", "text/javascript; charset=utf-8"]],
+  ["/canon.js", ["canon.js", "text/javascript; charset=utf-8"]]
 ]);
 const allowedRooms = new Set(["sciences", "planete", "avenir"]);
 

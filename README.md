@@ -6,7 +6,7 @@ Le hall présente le nœud de mémoire, une sculpture calculée dans Canvas. Les
 
 ## Ouvrir le musée
 
-Conservez `index.html`, `musee.css`, `musee.js`, `casse-site.css`, `casse-engine.js` et `casse-site.js` dans le même dossier. Dans le projet Windows, ouvrez `C:\NuitInfo\index.html` dans le navigateur. Les illustrations, animations, filtres, cartels et les jeux fonctionnent à cette adresse, y compris hors connexion. Le catalogue est intégré au document. Les liens vers les sources historiques s’ouvrent sur le Web.
+Conservez `index.html`, `musee.css`, `musee.js`, `casse-site.css`, `casse-engine.js`, `casse-site.js` et `canon.js` dans le même dossier. Dans le projet Windows, ouvrez `C:\NuitInfo\index.html` dans le navigateur. Les illustrations, animations, filtres, cartels et les jeux fonctionnent à cette adresse, y compris hors connexion. Le catalogue est intégré au document. Les liens vers les sources historiques s’ouvrent sur le Web.
 
 ## Démarrer l’API locale
 
@@ -30,13 +30,19 @@ Ouvrez **http://127.0.0.1:5173/**. Sur cette adresse, le site charge le catalogu
 curl http://127.0.0.1:5173/api/vitrines/2
 ```
 
-Les réponses sont en JSON. Une salle inconnue renvoie un statut `400`. Une vitrine inconnue renvoie `404`. Le serveur écoute sur la boucle locale. Il suffit de publier les six fichiers frontaux pour retrouver le musée et son casse-site sur GitHub Pages, sans serveur Node en production.
+Les réponses sont en JSON. Une salle inconnue renvoie un statut `400`. Une vitrine inconnue renvoie `404`. Le serveur écoute sur la boucle locale. Il suffit de publier les sept fichiers frontaux pour retrouver le musée et son casse-site sur GitHub Pages, sans serveur Node en production.
 
 ## Défi Capgemini : Casse-site
 
-**Casse-archives** transforme le musée en casse-briques. Le visiteur démonte une miniature du site pour effacer le bug de 2046, puis voit les huit archives se reconstruire à la victoire. Le jeu est accessible depuis **Casse-site** dans la navigation, puis **Entrer en démolition**. Il utilise le catalogue intégré et les éléments de la page, sans service externe.
+Le bouton **Prendre le canon** place le personnage de dos devant la page du musée. Visez un élément encadré et cliquez ou touchez-le. Faites défiler la page pour atteindre les vitrines. Au clavier, les flèches sélectionnent une cible et Espace tire. **Quitter** ou **Échap** restaure les éléments cassés.
 
-Accès direct à l’écran de jeu en local : **http://127.0.0.1:5173/#casse-site-jouer**. Pour la restitution, ajoutez `#casse-site-jouer` à l’URL du défi national **après déploiement de cette branche**. Un push GitHub ne garantit pas à lui seul que cette branche est publiée : le déploiement du site national doit bien inclure les six fichiers frontaux de cette version.
+Une fissure rapporte 25 points et une destruction 100 points. Le multiplicateur augmente tous les trois impacts consécutifs, jusqu’à ×5. Un tir manqué interrompt la série. Le navigateur conserve le meilleur score du canon.
+
+Le lien direct du canon est `#casse-site-jouer`, à ajouter à l’adresse du musée. Pour la démonstration, cassez un lien du hall, touchez deux fois une vitrine pour montrer la fissure puis la destruction, et restaurez le musée devant le jury.
+
+### Variante casse-briques classique
+
+Le bouton **Casse-briques classique** ouvre le jeu de raquette en trois manches. Son lien direct est `#casse-briques-jouer`.
 
 ### Ce qu’on casse
 

@@ -11,6 +11,7 @@
   <script src="musee.js" defer></script>
   <script src="casse-engine.js" defer></script>
   <script src="casse-site.js" defer></script>
+  <script src="canon.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#plan">Aller au plan du musée</a>
@@ -64,10 +65,10 @@
         <div class="demolition-copy">
           <p class="kicker">Défi Capgemini · Casse-site</p>
           <h2 id="titre-casse-site">Prière de <em>tout casser.</em></h2>
-          <p>Le musée a un bug. Pour sauver ses souvenirs, il faut démonter le site, brique par brique. Navigation, vitrines, code source : rien n’est à l’abri de votre balle.</p>
+          <p>Équipez le canon à pixels et visez le musée lui-même. Faites éclater les titres, les boutons et les vitrines. Chaque tir réussi augmente votre série.</p>
           <div class="actions">
-            <button type="button" class="button primary" data-open-breaker hidden>Entrer en démolition</button>
-            <span class="demolition-caption">3 manches · clavier, souris ou tactile</span>
+            <button type="button" class="button primary" id="canon-start" hidden>Prendre le canon</button>
+            <button type="button" class="button" data-open-breaker hidden>Casse-briques classique</button>
           </div>
           <noscript><p>Activez JavaScript pour jouer au casse-site.</p></noscript>
         </div>
@@ -75,7 +76,7 @@
           <div class="poster-top"><span>les archives de demain.</span><span>×</span></div>
           <div class="poster-blocks"><span>LE HALL</span><span>LES VITRINES</span><span>2046</span><span>LE FUTUR</span><span class="poster-broken">LE CODE</span><span>LES SOUVENIRS</span></div>
           <span class="poster-trail"></span><span class="poster-ball"></span>
-          <span class="poster-paddle"></span><span class="poster-stamp">DÉMOLITION AUTORISÉE</span>
+          <canvas id="canon-poster"></canvas>
         </div>
       </div>
     </section>
@@ -255,6 +256,14 @@
     </div>
   </dialog>
 
+  <div id="canon-layer" hidden>
+    <canvas id="canon-view" aria-hidden="true"></canvas>
+    <aside id="canon-console" aria-label="Commandes du canon à pixels">
+      <div class="canon-counts"><strong><span id="canon-score">0</span> pts</strong><span id="canon-count"></span><span id="canon-best"></span></div>
+      <p id="canon-feedback" role="status"></p>
+      <div class="canon-actions"><button type="button" id="canon-next">Cible suivante</button><button type="button" id="canon-fire">Tirer</button><button type="button" id="canon-stop">Quitter</button></div>
+    </aside>
+  </div>
   <dialog id="demolition-game" aria-labelledby="breaker-title" aria-describedby="breaker-description">
     <header class="breaker-topbar">
       <div class="breaker-brand"><span class="breaker-symbol" aria-hidden="true">◩</span><div><h2 id="breaker-title">Casse-archives</h2><p>Kernel Zombies · Défi Casse-site</p></div></div>

@@ -217,7 +217,7 @@
     if (dialog.open) return;
     restoreFocus = event?.currentTarget || launchers[0];
     dialog.showModal();
-    try { history.replaceState(history.state, "", "#casse-site-jouer"); } catch { /* file:// peut bloquer History. */ }
+    try { history.replaceState(history.state, "", "#casse-briques-jouer"); } catch { /* file:// peut bloquer History. */ }
     resize();
     uiState = "";
     sync();
@@ -243,7 +243,7 @@
   pulseButton.addEventListener("click", () => { game?.pulse(); canvas.focus({ preventScroll: true }); });
   soundButton.addEventListener("click", toggleSound);
   modes.addEventListener("change", sync);
-  window.addEventListener("hashchange", () => { if (location.hash === "#casse-site-jouer") openGame(); else if (dialog.open) closeGame(); });
+  window.addEventListener("hashchange", () => { if (location.hash === "#casse-briques-jouer") openGame(); else if (dialog.open) closeGame(); });
   new ResizeObserver(resize).observe(arena);
 
   const movePaddle = (event) => {
@@ -435,5 +435,5 @@
     paint(now);
     frameId = requestAnimationFrame(frame);
   }
-  if (location.hash === "#casse-site-jouer") openGame();
+  if (location.hash === "#casse-briques-jouer") openGame();
 })();
