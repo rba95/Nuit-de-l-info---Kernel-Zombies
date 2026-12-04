@@ -38,7 +38,7 @@ test('session : secrets distincts, stockage haché et opérations validées avan
 test('configuration et erreurs du stockage remontées sans faux succès',async()=>{
   const {createRemoteService}=await import('../lib/remote-control.mjs');
   await assert.rejects(createRemoteService({}).create(),/Redis/);
-  const remote=createRemoteService({UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'secret'},async()=>Response.json({error:'Acces refuse'}));
+  const remote=createRemoteService({UPSTASH_REDIS_REST_URL:'https://redis.example',UPSTASH_REDIS_REST_TOKEN:'secret'},async()=>Response.json({error:'ERR Acces refuse'},{status:400}));
   await assert.rejects(remote.create(),/Acces refuse/);
 });
 
