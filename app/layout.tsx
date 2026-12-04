@@ -7,7 +7,6 @@ import MuseumState from "@/components/MuseumState";
 import VitrineDialog from "@/components/VitrineDialog";
 import PageCannon from "@/components/PageCannon";
 import MemoryBar from "@/components/MemoryBar";
-import RemoteControl from '@/components/RemoteControl';
 import "./globals.css";
 
 const display = Inter({ subsets: ["latin"], variable: "--f-display", display: "swap" });
@@ -42,7 +41,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PageCannon />
         </MuseumState>
         <MemoryBar />
-        <RemoteControl />
         <div className="grain" aria-hidden="true" />
         <div className="cursor" aria-hidden="true">
           <span className="cursor-label" />

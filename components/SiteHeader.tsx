@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MemoryMeter } from "./MuseumState";
+import RemoteControl from './RemoteControl';
 
 export default function SiteHeader() {
   return (
@@ -9,6 +10,7 @@ export default function SiteHeader() {
           <span className="mark" aria-hidden="true" />
           Kernel Zombies
         </Link>
+        <RemoteControl />
         <nav aria-label="Navigation du musée">
           <Link href="/#archives" className="nav-link">
             Archives

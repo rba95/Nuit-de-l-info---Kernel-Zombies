@@ -73,11 +73,24 @@ export default function RemoteControl() {
     document.addEventListener('visibilitychange',visibility);
     return ()=>{cancelled=true; clearTimeout(timer); disconnect(); window.removeEventListener('pagehide',unload); document.removeEventListener('visibilitychange',visibility);};
   },[session]);
-  return <aside aria-label="Contrôle distant Kernel" style={{position:'fixed',bottom:12,right:12,zIndex:2147483647,maxWidth:330,padding:12,background:'#191d21',color:'#fff',border:'1px solid #c6acff',borderRadius:8,fontSize:13}}>
-    <details><summary><span className="remote-summary"><span>Contrôle distant Kernel {session?'· actif':''}</span><span className="challenge-logo cyberg-challenge-logo" aria-label="Défi Cyberg"><img src="/cyberg-logo.png" alt="Cyberg" /></span></span></summary>
-      <p role="status">{message}</p>
-      {session?<><label>Clé temporaire <input aria-label="Clé temporaire Kernel" readOnly value={session.session} onFocus={e=>e.target.select()} style={{width:'100%'}} /></label><p>Gardez cet onglet visible. La clé permet de commander les deux jeux.</p><button type="button" onClick={disable}>Couper le contrôle</button></>:<button type="button" disabled={busy} onClick={enable}>{busy?'Connexion…':'Autoriser le contrôle'}</button>}
+  return <aside className="remote-control" aria-label="Contrôle distant Kernel">
+    <details className="remote-control-details">
+      <summary className="remote-control-trigger" aria-label="Ouvrir le contrôle distant Kernel">
+        <span className="remote-control-trigger-label">Contrôle IA</span>
+        <span className="challenge-logo cyberg-challenge-logo" aria-label="Défi Cyberg"><img src="/cyberg-logo.png" alt="Cyberg" /></span>
+        {session && <span className="remote-control-live" aria-label="Session active" />}
+      </summary>
+      <div className="remote-control-popover">
+        <strong>Contrôle distant · Cyberg</strong>
+        <p role="status">{message}</p>
+        {session ? <>
+          <label className="remote-control-key">Clé temporaire
+            <input aria-label="Clé temporaire Kernel" readOnly value={session.session} onFocus={e=>e.target.select()} />
+          </label>
+          <p>Gardez cet onglet visible pendant le pilotage.</p>
+          <button type="button" className="remote-control-stop" onClick={disable}>Couper le contrôle</button>
+        </> : <button type="button" className="remote-control-enable" disabled={busy} onClick={enable}>{busy?'Connexion…':'Autoriser Kernel'}</button>}
+      </div>
     </details>
-    {session && <button type="button" onClick={disable} style={{marginTop:8}}>Arrêt du contrôle distant</button>}
   </aside>;
 }
