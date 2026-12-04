@@ -5,7 +5,7 @@ Cette extension pilote le **casse-briques React** et le **canon sur la page** du
 ## Installation
 
 1. Configurer un Redis avec API REST compatible Upstash, accessible depuis le serveur Next.js.
-2. Définir `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` dans `.env.local` pour le développement ou dans les variables du projet Vercel. Voir `.env.remote.example`. Ces secrets restent côté serveur ; ne pas utiliser de préfixe `NEXT_PUBLIC_`.
+2. Définir `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` dans `.env.local` pour le développement ou dans les variables du projet Vercel. Les alias `KV_REST_API_URL` et `KV_REST_API_TOKEN` créés par l'intégration Vercel sont aussi acceptés. Utiliser le jeton d'écriture, pas `KV_REST_API_READ_ONLY_TOKEN`. Voir `.env.remote.example`. Ces secrets restent côté serveur ; ne pas utiliser de préfixe `NEXT_PUBLIC_`.
 3. Installer les dépendances existantes, puis exécuter `npm test` et `npm run build`. Aucune nouvelle dépendance applicative n'est nécessaire.
 4. Déployer la version modifiée, puis actualiser la liste d'outils du connecteur Kernel qui pointe vers `/mcp`. Deux outils supplémentaires doivent apparaître : `etat_jeux` et `commander_jeu`.
 5. Dans le site, ouvrir **Contrôle distant Kernel** en bas à droite, cliquer **Autoriser le contrôle** et transmettre la clé temporaire à l'assistant. Garder l'onglet visible.

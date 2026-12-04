@@ -42,6 +42,17 @@ test('configuration et erreurs du stockage remontées sans faux succès',async()
   await assert.rejects(remote.create(),/Acces refuse/);
 });
 
+test('variables KV de Vercel : URL REST et jeton écriture, jamais le jeton lecture seule',async()=>{
+  const {createRemoteService}=await import('../lib/remote-control.mjs');
+  const remote=createRemoteService({KV_REST_API_URL:'https://redis.example',KV_REST_API_TOKEN:'write-token',KV_REST_API_READ_ONLY_TOKEN:'read-token'},async(url,options)=>{
+    assert.equal(url,'https://redis.example');
+    assert.equal(options.headers.Authorization,'Bearer write-token');
+    return Response.json({result:'{}'});
+  });
+  await remote.create();
+  await assert.rejects(createRemoteService({KV_REST_API_URL:'https://redis.example',KV_REST_API_READ_ONLY_TOKEN:'read-token'}).create(),/Redis/);
+});
+
 test('route REST : origine, format, taille, clé et accusé de réception',async()=>{
   const {POST}=await import('../app/api/remote/route.js');
   const req=(body,headers={})=>new Request('https://museum.example/api/remote',{method:'POST',headers:{'Content-Type':'application/json',...headers},body});
