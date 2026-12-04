@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { rooms } from "@/lib/museum";
-import { MemoryMeter } from "./MuseumState";
+import { EraSwitch, MemoryMeter } from "./MuseumState";
+import ModeSwitch from "./ModeSwitch";
 
 export default function SiteHeader() {
   return (
@@ -10,6 +10,7 @@ export default function SiteHeader() {
           <span className="mark" aria-hidden="true" />
           Kernel Zombies
         </Link>
+        <EraSwitch className="header-era" />
         <nav aria-label="Navigation du musée">
           <Link href="/#visite" className="nav-link">
             Visite guidée
@@ -17,17 +18,10 @@ export default function SiteHeader() {
           <Link href="/#plan" className="nav-link">
             Plan du musée
           </Link>
-          <Link href="/fps" className="nav-link">Casse-site FPS</Link>
-          <span className="top-doors">
-            {rooms.map((r) => (
-              <Link key={r.id} href={`/salle/${r.id}`} title={r.name} aria-label={`Porte ${r.door} : ${r.name}`} style={{ ["--room" as string]: r.color }}>
-                {r.door}
-              </Link>
-            ))}
-          </span>
           <Link href="/#carnet" className="nav-link">
             Mon carnet
           </Link>
+          <ModeSwitch />
           <MemoryMeter />
         </nav>
       </div>

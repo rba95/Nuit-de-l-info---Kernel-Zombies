@@ -48,7 +48,7 @@ export default function HomeMotion() {
       intro
         .from(".hero-title .char", { yPercent: 115, duration: 1.1, ease: "expo.out", stagger: 0.03 }, seen ? 0 : "-=0.45")
         .from(".hero-kicker, .hero-fade", { opacity: 0, y: 24, duration: 0.8, stagger: 0.08 }, "-=0.8")
-        .from(".sculpture", { opacity: 0, scale: 0.9, duration: 1.6, ease: "expo.out" }, "<");
+        .from(".showcase", { opacity: 0, scale: 0.94, duration: 1.6, ease: "expo.out" }, "<");
 
       gsap.to(".intro", {
         yPercent: -12,
@@ -76,7 +76,7 @@ export default function HomeMotion() {
             },
           },
         })
-        .fromTo(".rift", { backgroundColor: "#18181f" }, { backgroundColor: "#2a1d45", ease: "none" })
+        .fromTo(".rift", { "--rift-mix": 0 }, { "--rift-mix": 1, ease: "none" })
         .fromTo(".rift-num", { scale: 0.7 }, { scale: 1.05, ease: "none" }, 0)
         .fromTo(".rift-ring", { scale: 0.2, opacity: 0 }, { scale: 2.4, opacity: 1, ease: "none", stagger: 0.1 }, 0);
 

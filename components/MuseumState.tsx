@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { pieceById } from "@/lib/museum";
+import { DEFAULT_ERA, ERA_EVENT, ERA_KEY, isEra, type Era } from "@/lib/era";
 
 const KEY = "kernel-zombies.carnet.v2";
 
@@ -11,6 +12,8 @@ type State = {
   saved: string[];
   toggleSave: (id: string) => void;
   storageOk: boolean;
+  era: Era;
+  setEra: (era: Era) => void;
 };
 
 const Ctx = createContext<State | null>(null);
@@ -30,6 +33,22 @@ export default function MuseumState({ children }: { children: React.ReactNode })
   const [saved, setSaved] = useState<string[]>([]);
   const [storageOk, setStorageOk] = useState(true);
   const nextFade = useRef(0);
+  const [era, setEraState] = useState<Era>(DEFAULT_ERA);
+
+  // Époque : lue depuis data-era (posé avant le rendu par ERA_BOOT), puis tenue à jour partout.
+  useEffect(() => {
+    const current = document.documentElement.dataset.era;
+    if (isEra(current)) setEraState(current);
+  }, []);
+
+  const setEra = useCallback((next: Era) => {
+    setEraState(next);
+    document.documentElement.dataset.era = next;
+    try {
+      localStorage.setItem(ERA_KEY, next);
+    } catch {}
+    window.dispatchEvent(new CustomEvent(ERA_EVENT, { detail: next }));
+  }, []);
 
   const delay = useCallback(() => {
     nextFade.current = performance.now() + 18000;
@@ -54,7 +73,7 @@ export default function MuseumState({ children }: { children: React.ReactNode })
     const t = setInterval(() => {
       if (document.hidden || performance.now() < nextFade.current) return;
       setMemory((m) => Math.max(0, m - 1));
-      nextFade.current = performance.now() + 14000;
+      nextFade.current = performance.now() + 22000; // très lentement : 1 % toutes les 22 s au repos
     }, 1000);
     return () => {
       events.forEach((e) => document.removeEventListener(e, delay));
@@ -79,7 +98,21 @@ export default function MuseumState({ children }: { children: React.ReactNode })
     [restore],
   );
 
-  return <Ctx.Provider value={{ memory, restore, saved, toggleSave, storageOk }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ memory, restore, saved, toggleSave, storageOk, era, setEra }}>{children}</Ctx.Provider>;
+}
+
+/** Sélecteur chronologique strict : 2006 | 2015 | 2026 | 2046. */
+export function EraSwitch({ className = "" }: { className?: string }) {
+  const { era, setEra } = useMuseum();
+  return (
+    <div className={`era-switch ${className}`} role="group" aria-label="Époque du musée">
+      {(["2006", "2015", "2026", "2046"] as Era[]).map((e) => (
+        <button key={e} type="button" aria-pressed={era === e} onClick={() => setEra(e)}>
+          {e}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export function MemoryMeter() {

@@ -102,11 +102,27 @@ const knot = Array.from({ length: knotSlices }, (_, slice) => {
     return [cx + .43 * normalX, cy + .43 * normalY, cz + .43 * normalZ, normalX, normalY, normalZ];
   });
 });
-const knotColors = Array.from({ length: 10 }, (_, n) =>
-  `hsla(${264 + n * 1.4} 96% ${59 + n * 4.1}% / ${.19 + n * .080})`
-);
+/* Palette du nœud selon l’époque (lib/era.ts) : teinte, saturation, luminosité, halo et anneaux. */
+const knotPalettes = new Map();
+function knotPalette(p) {
+  const key = p ? p.hue + "|" + p.sat + "|" + p.light + "|" + p.glow + "|" + p.ring : "default";
+  let pal = knotPalettes.get(key);
+  if (pal) return pal;
+  const hue = p ? p.hue : 264, sat = p ? p.sat : 96, light = p ? p.light : 59;
+  const glowHex = p ? p.glow : "#b879ff", ringHex = p ? p.ring : "#ead0ff";
+  pal = {
+    colors: Array.from({ length: 10 }, (_, n) => `hsla(${hue + n * 1.4} ${sat}% ${Math.min(96, light + n * 4.1)}% / ${.19 + n * .080})`),
+    glowIn: glowHex + "4a", glowOut: glowHex + "00",
+    ringA: ringHex + "4d", ringB: ringHex + "34", dots: ringHex + "80",
+    strandA: `hsla(${hue + 8} ${sat}% ${Math.min(90, light + 22)}% / .25)`, strandB: `hsla(${hue} ${sat}% ${light + 8}% / .17)`,
+  };
+  knotPalettes.set(key, pal);
+  return pal;
+}
 
-function drawKnot(canvas, phase, tiltX, tiltY, intensity) {
+function drawKnot(canvas, phase, tiltX, tiltY, intensity, palette) {
+  const pal = knotPalette(palette);
+  const knotColors = pal.colors;
   const frame = canvasFrame(canvas);
   if (!frame) return;
   const { context: c, width, height } = frame;
@@ -115,13 +131,13 @@ function drawKnot(canvas, phase, tiltX, tiltY, intensity) {
   const y = height * .5;
   c.save();
   c.translate(x, y);
-  glow(c, size * .2, 0, size * 2.45, "#b879ff4a", "#b879ff00");
+  glow(c, size * .2, 0, size * 2.45, pal.glowIn, pal.glowOut);
   c.save();
   c.rotate(-.16);
   for (let i = 0; i < 3; i++) {
     c.beginPath();
     c.ellipse(0, size * .13, size * (2.62 - i * .24), size * (.64 - i * .081), 0, 0, fullTurn);
-    c.strokeStyle = i === 1 ? "#ead0ff4d" : "#c8addb34";
+    c.strokeStyle = i === 1 ? pal.ringA : pal.ringB;
     c.lineWidth = 1;
     c.stroke();
   }
@@ -129,7 +145,7 @@ function drawKnot(canvas, phase, tiltX, tiltY, intensity) {
     const a = i * fullTurn / 12;
     const px = size * 2.62 * Math.cos(a);
     const py = size * (.13 + .64 * Math.sin(a));
-    circle(c, px, py, i % 4 === 1 ? 2 : 1, "#e3d3f780");
+    circle(c, px, py, i % 4 === 1 ? 2 : 1, pal.dots);
   }
   c.restore();
 
@@ -166,7 +182,7 @@ function drawKnot(canvas, phase, tiltX, tiltY, intensity) {
       else c.lineTo(px, py);
     });
     c.closePath();
-    c.strokeStyle = side % 6 === 0 ? "#cc9eff40" : "#ba82ff2b";
+    c.strokeStyle = side % 6 === 0 ? pal.strandA : pal.strandB;
     c.stroke();
   }
   const lightBands = Array.from({ length: knotColors.length }, () => []);
@@ -547,4 +563,4 @@ export function drawScene(context: CanvasRenderingContext2D, width: number, heig
   context.restore();
 }
 
-export { drawKnot, clamp, mix };
+export { drawKnot, clamp, mix, knot, knotSides, fullTurn };
