@@ -1,6 +1,6 @@
 # Les Archives de demain — Kernel Zombies (Nuit de l'Info 2026)
 
-Contrôle distant des jeux : configuration, API et outils MCP dans [docs/controle-distant.md](docs/controle-distant.md).
+Contrôle distant des jeux : [tutoriel jury de A à Z](docs/controle-distant.md#demonstration-jury--de-zero-a-une-partie-pilotee-par-kernel), configuration et outils MCP.
 
 [![TPS CI/CD — Kaizen Quality Gate](https://github.com/rba95/Nuit-de-l-info---Kernel-Zombies/actions/workflows/tps-quality.yml/badge.svg)](https://github.com/rba95/Nuit-de-l-info---Kernel-Zombies/actions/workflows/tps-quality.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=rba95_Nuit-de-l-info---Kernel-Zombies&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=rba95_Nuit-de-l-info---Kernel-Zombies)

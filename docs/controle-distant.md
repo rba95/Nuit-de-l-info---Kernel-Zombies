@@ -1,5 +1,79 @@
 # Contrôle distant des deux jeux
 
+## Démonstration jury : de zéro à une partie pilotée par Kernel
+
+### Avant la présentation
+
+1. Vérifier que le projet Vercel dispose de `KV_REST_API_URL` et `KV_REST_API_TOKEN` (ou de leurs équivalents `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN`) dans l'environnement de déploiement. Le jeton en écriture est nécessaire ; le jeton lecture seule ne peut pas piloter les jeux.
+2. Vérifier que le déploiement expose bien `POST /api/remote` et que le serveur MCP `/mcp` annonce `etat_jeux` et `commander_jeu`.
+3. Ouvrir le site dans le navigateur qui restera visible pendant la démo. Pour une démo devant le jury, connecter Kernel au serveur MCP public du site, puis ouvrir le panneau **Contrôle distant Kernel** en bas à droite.
+
+### Appairer le navigateur
+
+1. Cliquer **Autoriser le contrôle**. Le navigateur crée une session temporaire et affiche une clé de jeu.
+2. Transmettre cette clé à Kernel dans le chat, comme un secret temporaire. Ne pas la projeter, la coller dans le dépôt, ni la mettre dans une URL.
+3. Demander à Kernel `etat_jeux` avec la clé. Il doit répondre `connected: true` et `state.visible: true` avant tout pilotage.
+
+### Script de démonstration prêt à lire
+
+Les exemples ci-dessous sont les requêtes à adresser à Kernel dans le chat. La réponse à une commande confirme sa mise en file ; demander ensuite `etat_jeux` pour vérifier l'accusé et l'effet observé.
+
+**1. Présenter l'état :**
+
+```text
+Appelle etat_jeux avec ma clé. Dis-moi si le navigateur est connecté et visible,
+et si le casse-briques ou le canon est déjà lancé.
+```
+
+**2. Faire bouger la raquette :**
+
+```text
+Avec ma clé, commande le jeu casse : start en mode detente, vise x=0.25,
+puis x=0.75, puis x=0.5. À chaque commande, attends l'accusé dans etat_jeux.
+```
+
+**3. Démarrer puis arrêter la partie :**
+
+```text
+Lance la balle avec casse/launch, lis l'état et le score, puis mets en pause
+avec casse/pause. Vérifie que le jeu est en pause.
+```
+
+**4. Démontrer les trois armes du canon :**
+
+```text
+Démarre le canon. Vise x=0.4, y=0.35, sélectionne plasma et tire.
+Vise x=0.6, y=0.35, sélectionne laser et tire.
+Vise x=0.5, y=0.5, sélectionne mega et tire.
+Lis etat_jeux après les commandes et confirme le nom de l'arme et les accusés.
+Arrête le canon à la fin.
+```
+
+**5. Montrer la sécurité :**
+
+```text
+Lis une dernière fois l'état et donne le numéro du dernier accusé.
+Je vais couper le contrôle depuis le navigateur.
+```
+
+Cliquer ensuite **Couper le contrôle** ou **Arrêt du contrôle distant**. Une nouvelle lecture de l'état avec cette clé doit échouer : la révocation est immédiate.
+
+### Ce que le jury doit retenir
+
+Kernel ne reçoit pas une vidéo ou les identifiants du compte. Il envoie des actions bornées (`aim`, `launch`, `pause`, `weapon`, `fire`) à une session temporaire ; le navigateur exécute lui-même le jeu et renvoie l'état et les accusés. Le transport passe par Redis, ce qui permet au serveur MCP et au navigateur de communiquer malgré les instances serverless. L'onglet doit rester visible. La boucle est asynchrone, avec une latence réseau ; ce n'est pas du contrôle image par image.
+
+### Plan B pendant la présentation
+
+- Si `connected` vaut `false`, garder le panneau ouvert et vérifier que Redis répond sur la prévisualisation ou la production.
+- Si `state.visible` vaut `false`, remettre l'onglet du jeu au premier plan.
+- Si l'outil `commander_jeu` n'apparaît pas, actualiser la connexion du serveur MCP après le déploiement.
+- Si une action échoue, lire `state.results` : le champ `error` indique la raison (jeu arrêté, état incompatible, onglet masqué ou commande expirée).
+- Pour reprendre après une révocation ou une expiration de 15 minutes, cliquer à nouveau **Autoriser le contrôle** et partager la nouvelle clé temporaire.
+
+### Sécurité après la démo
+
+Cliquer **Couper le contrôle** et renouveler le jeton Upstash en écriture si celui-ci a été exposé pendant la préparation. Ne jamais intégrer les clés Redis au prompt, au code client, à une capture ou au dépôt.
+
 Cette extension pilote le **casse-briques React** et le **canon sur la page** du site Next.js. Le serveur historique `node server.js` et la page autonome `/arcade/index.html` ne sont pas raccordés. `/fps` redirige déjà vers le casse-site : ce n'est pas un troisième moteur FPS.
 
 ## Installation
@@ -52,8 +126,8 @@ La création renvoie `owner`, `session` et `expiresAt`. Le panneau ne partage qu
 
 ## Validation de cette livraison
 
-- 18 tests Node réussis (moteurs existants, MCP catalogue, MCP jeux, validation des commandes, transport et erreurs REST).
+- 19 tests Node réussis (moteurs existants, MCP catalogue et jeux, validation des commandes, transport et erreurs REST).
 - TypeScript et compilation de production Next.js réussis.
 - Test Edge headless sur la compilation de production : casse-briques (démarrage, visée, lancement, pause/reprise, arrêt), canon (visée, trois armes et tirs, défilement, arrêt), accusés et coupure locale. **Transport Redis simulé dans ce test.**
-- Aucun Redis de production configuré dans l'environnement de travail. Le test d'intégration réel reste à effectuer après configuration ; WSL local ne démarre pas faute de virtualisation. Exécuter `node --env-file=.env.local tests/remote-redis.integration.mjs` pour vérifier l'appairage, les droits séparés, la file, les accusés et la révocation.
-- Aucun push GitHub ni déploiement Vercel réalisé.
+- Test d'intégration réel sur la prévisualisation Vercel : appairage, séparation des rôles, file Redis concurrente, accusés, révocation, puis commandes MCP vers les deux jeux dans Edge. Tous réussis.
+- Vérifier séparément la disponibilité des variables Redis en Production avant de présenter la version du domaine principal.
