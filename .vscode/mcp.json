@@ -7,7 +7,7 @@
     },
     "musee-kernel-zombies-distant": {
       "type": "http",
-      "url": "https://kernel-zombies-museum.vercel.app/mcp"
+      "url": "https://nuit-de-l-info-kernel-zombies.vercel.app/mcp"
     }
   }
 }

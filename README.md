@@ -4,6 +4,9 @@
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=rba95_Nuit-de-l-info---Kernel-Zombies&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=rba95_Nuit-de-l-info---Kernel-Zombies)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=rba95_Nuit-de-l-info---Kernel-Zombies&metric=coverage)](https://sonarcloud.io/summary/new_code?id=rba95_Nuit-de-l-info---Kernel-Zombies)
 
+**Site en ligne :** https://nuit-de-l-info-kernel-zombies.vercel.app  
+**Serveur MCP public :** https://nuit-de-l-info-kernel-zombies.vercel.app/mcp
+
 **Les Archives de demain** est un musée interactif entièrement en 2D retraçant 40 ans d'avancées scientifiques, écologiques et technologiques (**2006 – 2046**), réalisé par l'équipe **Kernel Zombies** pour la **Nuit de l'Info 2026**.
 
 ---
@@ -15,7 +18,7 @@
 | **Sujet national — Nuit de l'Info 2026**<br>*Le Musée des réussites de l'Humanité (2006–2046)* | *« Vous revenez de 2046 et vos souvenirs s'effacent. »* Faire découvrir les découvertes marquantes (2006–2026) et les futurs souhaitables (2034–2046) via une interface éditoriale vivante. | **Musée 2D complet** : **TimeGlobe** interactif `2006 ↔ 2046` (`TimeGlobe.tsx`), table documentaire **« Archives de l'humanité »** avec loupe optique & comparateur Avant/Après (`ArchivesTable.tsx`), **5 salles** (`/salle/[slug]`), vitrines à phases zoomables (`VitrineDialog.tsx`), jauge **Mémoire 2046**, **Réserve 2046** participative et carnet exportable. |
 | **Défi officiel « Casse-site »**<br>[Fiche du défi](https://www.nuitdelinfo.com/defis/01a21886-6d95-7ee9-972f-0a2a1b2b027d) | Intégrer un casse-site / casse-briques ludique, réactif et rejouable directement au cœur du musée, sans casser la lisibilité. | **Casse-site 2D (`/#casse-site`)** (`CasseSite.tsx`, `casse-engine.js`) révélant une archive cachée sous la mise en page, avec rebond différentié (centre stabilisant / bords directionnels), briques volatiles en réaction en chaîne, commandes clavier/souris/tactiles + **mode Canon sur la page** (3 armes, combos, correction du bug de coordonnées dans le défilement horizontal `canon-coords.js`). |
 | **Défi Red Bull — « Prends tes ailes ! »**<br>[Fiche du défi](https://www.nuitdelinfo.com/defis/01a22c65-1a7a-7ec5-af15-6634b2c866b0) | Maintenir la consommation mémoire du navigateur strictement sous le plafond de **300 Mo** tout au long de la visite et des jeux, sans fuites mémoire. | **Compteur RAM Red Bull temps réel** fixe et indestructible en haut à droite (`MemoryBar.tsx` + `public/redbull-logo.svg`, protégé au-dessus du mode canon). Pools fixes de particules (`80`) et d'ondes (`10`), libération des boucles `requestAnimationFrame` et timers : pic mesuré sous Edge headless (CDP) à **`8,46 Mo`** JS heap après 3 relances consécutives. |
-| **Défi Toyota — TPS**<br>*Toyota Production System (Kaizen & Quality Gate)* | Appliquer les principes TPS (*Jidoka*, amélioration continue, non-régression) via une chaîne CI/CD automatisée, des tests couverts et un Quality Gate sain. | **Pipeline GitHub Actions** ([`.github/workflows/tps-quality.yml`](.github/workflows/tps-quality.yml)) exécutant à chaque push/PR : `npm install`, **12 tests unitaires & régression** (`94,17 %` de couverture ligne), génération **LCOV** (`coverage/lcov.info`), build Next.js, contrôle TypeScript et analyse **SonarQube Cloud** (`Quality Gate : Passed`, `sonar-project.properties`). <br>**Dépôt inscrit et évalué par l'usine qualité Toyota :** [OEOEOEDZ/archives-de-demain](https://github.com/OEOEOEDZ/archives-de-demain) (fichier d'appel officiel, Quality Gate SonarCloud vert, `main` protégée, méthode détaillée dans [`docs/tps.md`](https://github.com/OEOEOEDZ/archives-de-demain/blob/main/docs/tps.md), suivi en direct sur le [leaderboard](https://haingue.github.io/nuitdelinfo2026/)). |
+| **Défi Toyota — TPS**<br>*Toyota Production System (Kaizen & Quality Gate)* | Appliquer les principes TPS (*Jidoka*, amélioration continue, non-régression) via une chaîne CI/CD automatisée, des tests couverts et un Quality Gate sain. | **Pipeline GitHub Actions** ([`.github/workflows/tps-quality.yml`](.github/workflows/tps-quality.yml)) exécutant à chaque push/PR : `npm install`, **13 tests unitaires & régression** (`95,28 %` de couverture ligne), génération **LCOV** (`coverage/lcov.info`), build Next.js, contrôle TypeScript et analyse **SonarQube Cloud** (`Quality Gate : Passed`, `sonar-project.properties`). <br>**Dépôt inscrit et évalué par l'usine qualité Toyota :** [OEOEOEDZ/archives-de-demain](https://github.com/OEOEOEDZ/archives-de-demain) (fichier d'appel officiel, Quality Gate SonarCloud vert, `main` protégée, méthode détaillée dans [`docs/tps.md`](https://github.com/OEOEOEDZ/archives-de-demain/blob/main/docs/tps.md), suivi en direct sur le [leaderboard](https://haingue.github.io/nuitdelinfo2026/)). |
 | **Défi MCP / Assistant IA & Cybersécurité** | Permettre à un assistant IA (VS Code, Cursor, Claude…) d'explorer le catalogue du musée de façon fiable et sécurisée. | **Serveur MCP Streamable HTTP** exposé sur `POST /mcp` + API REST `/api/vitrines` avec 3 outils typés Zod (`lister_salles`, `rechercher_objets`, `consulter_objet`), plus branche dédiée `feat/mcp-cyberg-security` (durcissement DevSecOps). |
 
 ---
@@ -65,7 +68,7 @@ En développement à chaud : `npm run dev`.
 ## Mesures & Vérifications
 
 - **Tests & couverture (`node --test --experimental-test-coverage tests/*.test.js`) :**
-  - **12 / 12 tests réussis**, **94,17 %** de couverture ligne (`canon-coords.js` : `88,17 %`, `casse-engine.js` : `95,83 %`).
+  - **13 / 13 tests réussis**, **95,28 %** de couverture ligne (`mcp-tools.mjs` : `100,00 %`, `canon-coords.js` : `88,17 %`, `casse-engine.js` : `95,83 %`).
   - Test de régression ciblé (`tests/canon-transition.test.js`) sur la conservation des trajectoires de projectiles lors du passage au défilement horizontal, des allers-retours rapides et sur les éléments épinglés.
 - **Benchmark mémoire (Edge headless via CDP) :**
   - Chargement initial : `7,21 Mo` JS heap (`6,57 Mo` CDP)
@@ -103,7 +106,7 @@ Outils exposés sur `/mcp` (et configurés dans `.vscode/mcp.json`) :
 | `components/CasseSite.tsx`, `public/arcade/casse-engine.js` | Casse-site 2D et moteur physique / collisions |
 | `components/PageCannon.tsx`, `public/arcade/canon.js`, `public/arcade/canon-coords.js` | Mode Canon sur la page et projection par repère |
 | `components/MemoryBar.tsx`, `public/redbull-logo.svg` | Compteur RAM temps réel Red Bull fixe au-dessus du canon |
-| `tests/casse-engine.test.js`, `tests/canon-transition.test.js` | Suite de 12 tests unitaires et de régression |
+| `tests/casse-engine.test.js`, `tests/canon-transition.test.js`, `tests/mcp-tools.test.js` | Suite de 13 tests unitaires, MCP et régression |
 | `start.bat`, `start.sh` | Scripts d'installation et de démarrage clé en main |
 
 ### Branches Git

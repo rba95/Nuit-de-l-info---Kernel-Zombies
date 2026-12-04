@@ -10,5 +10,5 @@ export default function DamageLayer({surface}:{surface:string}) {
     draw();window.addEventListener(EVENT,changed);window.addEventListener("pageshow",draw);
     return ()=>{window.removeEventListener(EVENT,changed);window.removeEventListener("pageshow",draw);};
   },[surface]);
-  return <canvas role="presentation" className="fps-damage" data-surface={surface} ref={ref} width={GRID} height={GRID}/>;
+  return <canvas className="fps-damage" data-surface={surface} ref={ref} width={GRID} height={GRID}/>;
 }

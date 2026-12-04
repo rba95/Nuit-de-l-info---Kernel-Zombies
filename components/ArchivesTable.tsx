@@ -35,7 +35,7 @@ function MagnifierStage({
   return (
     <div className="archive-loupe-stage">
       {item.piece.vitrine ? (
-        <canvas ref={baseCanvas} className="archive-loupe-canvas" aria-hidden="true" />
+        <canvas ref={baseCanvas} className="archive-loupe-canvas" />
       ) : (
         item.piece.img && <img src={item.piece.img.src} alt={item.piece.title} className="archive-loupe-img-base" />
       )}

@@ -273,7 +273,11 @@ export default function TimeGlobe() {
     <figure className="globe-panel" aria-label="Globe terrestre chronologique interactif de 2006 à 2046">
       <div
         className="globe-stage"
+        role="slider"
         tabIndex={0}
+        aria-valuemin={MIN_YEAR}
+        aria-valuemax={MAX_YEAR}
+        aria-valuenow={activeYear}
         aria-label={`Globe chronologique réglé sur ${activeYear}. Glissez à gauche vers 2006 ou à droite vers 2046, ou utilisez les flèches gauche et droite.`}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") {

@@ -564,13 +564,14 @@
     schedule();
   }
 
-  function laserStroke(now, boxes = queryBoxes(), scroll = { x: scrollX, y: scrollY }) {
+  function laserStroke(now, boxes = queryBoxes(), scroll) {
+    const sc = scroll || { x: scrollX, y: scrollY };
     hum();
     if (now - game.lastBurn < 55) return;
     game.lastBurn = now;
-    const anchor = Coords.resolveAnchor(game.aim, boxes, scroll);
-    const curScreen = Coords.projectAnchor(anchor, boxes, scroll);
-    const prevScreen = game.previousAnchor ? Coords.projectAnchor(game.previousAnchor, boxes, scroll) : curScreen;
+    const anchor = Coords.resolveAnchor(game.aim, boxes, sc);
+    const curScreen = Coords.projectAnchor(anchor, boxes, sc);
+    const prevScreen = game.previousAnchor ? Coords.projectAnchor(game.previousAnchor, boxes, sc) : curScreen;
     if (game.previousAnchor && Math.hypot(curScreen.x - prevScreen.x, curScreen.y - prevScreen.y) < 1) return;
     const radius = Math.max(29, Math.min(game.width * 0.055, 72));
     const steps = Math.max(1, Math.ceil(Math.hypot(curScreen.x - prevScreen.x, curScreen.y - prevScreen.y) / (radius * 0.65)));
@@ -579,7 +580,7 @@
         x: prevScreen.x + ((curScreen.x - prevScreen.x) * i) / steps,
         y: prevScreen.y + ((curScreen.y - prevScreen.y) * i) / steps,
       };
-      punch(Coords.resolveAnchor(pt, boxes, scroll), radius, true, now, boxes);
+      punch(Coords.resolveAnchor(pt, boxes, sc), radius, true, now, boxes);
     }
     game.previousAnchor = anchor;
     hud();
