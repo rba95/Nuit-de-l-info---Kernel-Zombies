@@ -1,3 +1,5 @@
+import type { Piece } from "./museum";
+
 /** Les quatre époques du musée. Un seul état global les pilote : l’interface 2D, les canvas et la galerie 3D. */
 export type Era = "2006" | "2015" | "2026" | "2046";
 
@@ -49,6 +51,25 @@ export function eraForYear(year: number): Era {
   if (year <= 2018) return "2015";
   if (year <= 2030) return "2026";
   return "2046";
+}
+
+/**
+ * Sélectionne exactement 8 pièces cohérentes avec l’époque demandée.
+ * Si une salle précise est demandée, ses pièces d’époque passent en priorité,
+ * complétées par les autres pièces de la même époque (vitrines animées d’abord).
+ */
+export function piecesForEra(era: Era, allPieces: Piece[], room?: string): Piece[] {
+  const byEra = allPieces.filter((p) => eraForYear(p.year) === era);
+  const rank = (a: Piece, b: Piece) => {
+    const aRoom = room && a.room === room ? 1 : 0;
+    const bRoom = room && b.room === room ? 1 : 0;
+    if (aRoom !== bRoom) return bRoom - aRoom;
+    const aVitrine = a.vitrine ? 1 : 0;
+    const bVitrine = b.vitrine ? 1 : 0;
+    if (aVitrine !== bVitrine) return bVitrine - aVitrine;
+    return a.year - b.year;
+  };
+  return [...byEra].sort(rank).slice(0, 8);
 }
 
 /** Couleurs partagées par les canvas 2D (nœud du hall, halos des vignettes) et la galerie 3D. */

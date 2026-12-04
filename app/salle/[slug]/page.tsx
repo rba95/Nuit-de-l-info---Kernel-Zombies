@@ -51,7 +51,7 @@ export default async function RoomPage({ params }: Props) {
             <p className="room-intro" data-reveal>
               {room.intro}
             </p>
-            <Link href={`/fps?salle=${room.id}`} className="button">Entrer en FPS dans cette salle</Link>
+            <Link href="/#casse-site" className="button">Jouer à Casse-site</Link>
             <dl className="hero-stats mono" data-reveal>
               <div>
                 <dt>Pièces</dt>

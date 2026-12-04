@@ -1,0 +1,47 @@
+name: "TPS CI/CD — Kaizen Quality Gate"
+
+on:
+  push:
+    branches: ["main", "rayane"]
+  pull_request:
+    branches: ["main", "rayane"]
+
+jobs:
+  tps-inspection:
+    name: "Jidoka : Tests, Couverture, Build & SonarCloud"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run unit & regression tests with LCOV coverage
+        run: node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.js
+
+      - name: Production build check
+        run: npm run build
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: SonarCloud Scan (Quality Gate)
+        if: ${{ vars.SONAR_ORG != '' && secrets.SONAR_TOKEN != '' }}
+        uses: SonarSource/sonarcloud-github-action@v4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORG }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}

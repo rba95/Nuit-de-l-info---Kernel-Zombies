@@ -7,6 +7,8 @@ import MuseumMap from "@/components/MuseumMap";
 import ExhibitImage from "@/components/ExhibitImage";
 import PieceArt from "@/components/PieceArt";
 import EraHall from "@/components/EraHall";
+import ArchivesTable from "@/components/ArchivesTable";
+import CasseSite from "@/components/CasseSite";
 import Atelier from "@/components/Atelier";
 import Split from "@/components/Split";
 import Outro from "@/components/Outro";
@@ -47,6 +49,9 @@ export default function Home() {
             <span>{marquee.repeat(3)}</span>
           </div>
         </div>
+
+        {/* ——— Archives de l’humanité : Table de consultation ——— */}
+        <ArchivesTable />
 
         {/* ——— Visite guidée ——— */}
         <section className="visit-floor architecture corners" id="visite" aria-labelledby="titre-visite">
@@ -191,6 +196,9 @@ export default function Home() {
 
         {/* ——— Réserve 2046 ——— */}
         <FutureWing list={creations} />
+
+        {/* ——— Casse-site 2D rejouable ——— */}
+        <CasseSite />
 
         {/* ——— Atelier ——— */}
         <section className="visit-floor architecture corners" aria-labelledby="titre-atelier">

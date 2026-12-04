@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { EraSwitch, MemoryMeter } from "./MuseumState";
-import ModeSwitch from "./ModeSwitch";
+import { MemoryMeter } from "./MuseumState";
 
 export default function SiteHeader() {
   return (
@@ -10,18 +9,22 @@ export default function SiteHeader() {
           <span className="mark" aria-hidden="true" />
           Kernel Zombies
         </Link>
-        <EraSwitch className="header-era" />
         <nav aria-label="Navigation du musée">
-          <Link href="/#visite" className="nav-link">
-            Visite guidée
+          <Link href="/#archives" className="nav-link">
+            Archives
           </Link>
           <Link href="/#plan" className="nav-link">
             Plan du musée
           </Link>
+          <Link href="/#frise" className="nav-link">
+            Vingt ans
+          </Link>
+          <Link href="/#casse-site" className="nav-link nav-link-accent">
+            Casse-site
+          </Link>
           <Link href="/#carnet" className="nav-link">
             Mon carnet
           </Link>
-          <ModeSwitch />
           <MemoryMeter />
         </nav>
       </div>

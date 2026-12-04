@@ -6,12 +6,12 @@ import { guide, pieceById, pieces, roomById, type Piece } from "@/lib/museum";
 import { clamp, paintScene } from "@/lib/scenes";
 import { getLenis } from "@/lib/lenis";
 import { useMuseum } from "./MuseumState";
-import { eraForYear, type Era } from "@/lib/era";
 import PieceArt from "./PieceArt";
 
 type Route = { piece: Piece; index: number; voyage: boolean } | { exit: true } | null;
 
 const DURATION = 4500;
+const STEP_TARGETS = [0.18, 0.54, 0.95] as const;
 
 function parse(hash: string): Route {
   if (hash === "#transmission") return { exit: true };
@@ -29,8 +29,8 @@ function parse(hash: string): Route {
 const hashFor = (index: number, voyage: boolean) => (voyage ? `#etape-${index + 1}` : `#piece-${pieces[index].id}`);
 
 /**
- * Vitrine ouverte en grand (reprise du site de Rayane) : scène animée avec tête de lecture, cartel, carnet,
- * navigation entre pièces au clavier. S’ouvre depuis n’importe quel lien `#piece-…` ou `#etape-…`.
+ * Vitrine interactive en 2 colonnes : scène animée ou photo zoomable avec étapes cliquables,
+ * cartel documenté, carnet et navigation au clavier.
  */
 export default function VitrineDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -41,12 +41,11 @@ export default function VitrineDialog() {
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [photoZoom, setPhotoZoom] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const raf = useRef(0);
   const startedAt = useRef(0);
-  const { saved, toggleSave, restore, era, setEra } = useMuseum();
-  const [eraNote, setEraNote] = useState<{ from: Era; to: Era } | null>(null);
-  const eraRef = useRef(era);
-  eraRef.current = era;
+  const { saved, toggleSave, restore } = useMuseum();
 
   const piece = route && "piece" in route ? route.piece : null;
   const scene = piece?.vitrine?.scene;
@@ -61,7 +60,6 @@ export default function VitrineDialog() {
     setRoute(null);
   }, []);
 
-  // Liens #piece-… / #etape-… / #transmission, partout sur le site
   useEffect(() => {
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const onClick = (e: MouseEvent) => {
@@ -85,7 +83,6 @@ export default function VitrineDialog() {
     };
   }, [go]);
 
-  // Ouvrir / fermer la boîte de dialogue
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
@@ -102,20 +99,11 @@ export default function VitrineDialog() {
     if (route) {
       d.scrollTop = 0;
       titleRef.current?.focus({ preventScroll: true });
+      setPhotoZoom(false);
       restore();
     }
-    // Synchronisation : la vitrine applique l’époque de sa pièce (2006 → 2006, 2015–2016 → 2015, 2019–2022 → 2026, 2034–2046 → 2046)
-    if (route && "piece" in route) {
-      const target = eraForYear(route.piece.year);
-      if (target !== eraRef.current) {
-        setEraNote((n) => ({ from: n?.from ?? eraRef.current, to: target }));
-        setEra(target);
-      }
-    }
-    if (!route) setEraNote(null);
-  }, [route, restore, setEra]);
+  }, [route, restore]);
 
-  // Animation de la scène
   const stop = useCallback(() => {
     cancelAnimationFrame(raf.current);
     setPlaying(false);
@@ -156,15 +144,12 @@ export default function VitrineDialog() {
     return () => ro.disconnect();
   }, [scene, progress]);
 
-  // Flèches du clavier
   useEffect(() => {
     if (!route || !("piece" in route)) return;
-    const len = route.voyage ? guide.length : pieces.length;
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).tagName === "INPUT") return;
-      if (e.key === "ArrowRight") {
+      if (e.key === "ArrowRight" && route.index < (route.voyage ? guide.length : pieces.length) - 1) {
         e.preventDefault();
-        go(route.index === len - 1 ? "#transmission" : hashFor(route.index + 1, route.voyage));
+        go(hashFor(route.index + 1, route.voyage));
       }
       if (e.key === "ArrowLeft" && route.index > 0) {
         e.preventDefault();
@@ -199,14 +184,6 @@ export default function VitrineDialog() {
             ? `Porte ${room.door} · ${room.name} / ${voyage ? `Étape ${index + 1} sur ${len}` : `Vitrine ${index + 1} sur ${len}`}`
             : "Sortie du musée"}
         </p>
-        {eraNote && eraNote.from !== era && (
-          <p className="era-note mono" role="status">
-            Époque {era} appliquée ·{" "}
-            <button type="button" onClick={() => { setEra(eraNote.from); setEraNote(null); }}>
-              Revenir à {eraNote.from}
-            </button>
-          </p>
-        )}
         <button type="button" className="button close" onClick={close}>
           Fermer <span aria-hidden="true">×</span>
         </button>
@@ -214,7 +191,7 @@ export default function VitrineDialog() {
 
       <div className={`dialog-layout ${piece ? "" : "is-exit"}`}>
         {piece && (
-          <section className="stage" aria-label="Animation de la vitrine">
+          <section className="stage" aria-label="Animation et observation de la vitrine">
             {scene ? (
               <>
                 <button type="button" className="glass" onClick={() => play(0)} aria-label={`Rejouer · ${piece.vitrine!.geste}`}>
@@ -237,8 +214,24 @@ export default function VitrineDialog() {
                     }}
                   />
                 </div>
+                <div className="stage-steps" role="group" aria-label="Étapes de la vitrine">
+                  {piece.vitrine!.etapes.map((label, idx) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className={`stage-step-btn mono ${step === idx ? "is-on" : ""}`}
+                      onClick={() => {
+                        stop();
+                        setProgress(STEP_TARGETS[idx]);
+                      }}
+                    >
+                      <span>0{idx + 1}</span>
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
                 <div className="console actions">
-                  <button type="button" className="button violet" onClick={() => play(0)}>
+                  <button type="button" className="button primary" onClick={() => play(0)}>
                     {reduced ? "Voir le résultat" : piece.vitrine!.geste}
                   </button>
                   {!reduced && progress < 1 && (
@@ -249,16 +242,37 @@ export default function VitrineDialog() {
                   <SaveButton on={isSaved} onClick={() => toggleSave(piece.id)} />
                 </div>
                 <div className="scene-note">
-                  <p className="mono scene-step">{piece.vitrine!.etapes[step]}</p>
+                  <p className="mono scene-step">
+                    Phase 0{step + 1} · {piece.vitrine!.etapes[step]}
+                  </p>
                   <p>{piece.vitrine!.legende}</p>
                 </div>
               </>
             ) : (
               <>
-                <div className="glass glass-photo">
+                <div
+                  className={`glass glass-photo ${photoZoom ? "is-zoomed" : ""}`}
+                  style={{ ["--zx" as string]: `${zoomOrigin.x}%`, ["--zy" as string]: `${zoomOrigin.y}%` }}
+                  onPointerMove={(e) => {
+                    if (!photoZoom) return;
+                    const r = e.currentTarget.getBoundingClientRect();
+                    setZoomOrigin({
+                      x: Math.max(10, Math.min(90, ((e.clientX - r.left) / r.width) * 100)),
+                      y: Math.max(10, Math.min(90, ((e.clientY - r.top) / r.height) * 100)),
+                    });
+                  }}
+                >
                   <PieceArt piece={piece} credit />
                 </div>
                 <div className="console actions">
+                  <button
+                    type="button"
+                    className={`button ${photoZoom ? "primary" : ""}`}
+                    aria-pressed={photoZoom}
+                    onClick={() => setPhotoZoom((z) => !z)}
+                  >
+                    {photoZoom ? "Réduire l’image" : "Inspecter ×1.7"}
+                  </button>
                   <SaveButton on={isSaved} onClick={() => toggleSave(piece.id)} />
                 </div>
               </>
@@ -277,13 +291,15 @@ export default function VitrineDialog() {
                 {piece.title}
               </h2>
               <p className="story">{piece.text}</p>
-              <details>
+              <details open>
                 <summary>{piece.question}</summary>
                 <p>{piece.complement}</p>
               </details>
               {piece.source && (
                 <p className="source">
-                  <a href={piece.source.href}>Source · {piece.source.label} ↗</a>
+                  <a href={piece.source.href} target="_blank" rel="noreferrer">
+                    Source · {piece.source.label} ↗
+                  </a>
                 </p>
               )}
               <p className="source">
@@ -294,11 +310,11 @@ export default function VitrineDialog() {
               <nav className="actions" aria-label="Navigation entre les vitrines">
                 {index > 0 && (
                   <a className="button" href={hashFor(index - 1, !!voyage)}>
-                    Précédente
+                    ← Précédente
                   </a>
                 )}
                 <a className="button primary" href={index === len - 1 ? "#transmission" : hashFor(index + 1, !!voyage)}>
-                  {index === len - 1 ? "Transmettre un souvenir" : voyage ? "Étape suivante" : "Vitrine suivante"}
+                  {index === len - 1 ? "Transmettre un souvenir" : voyage ? "Étape suivante →" : "Vitrine suivante →"}
                 </a>
               </nav>
             </>
@@ -316,8 +332,8 @@ export default function VitrineDialog() {
                 <Link href="/#carnet" className="button primary" onClick={close}>
                   Ouvrir mon carnet
                 </Link>
-                <Link href="/#defi" className="button" onClick={close}>
-                  Jouer au défi
+                <Link href="/#casse-site" className="button" onClick={close}>
+                  Jouer à Casse-site
                 </Link>
                 <Link href="/#aile-2" className="button" onClick={close}>
                   Déposer une création

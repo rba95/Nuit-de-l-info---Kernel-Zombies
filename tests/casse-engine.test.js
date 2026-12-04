@@ -113,3 +113,25 @@ test("redimensionner garde la balle et la raquette dans le terrain", () => {
   game.aim(-1000); game.step(.05);
   assert.ok(game.targetX >= game.paddle.width / 2);
 });
+
+test("le centre de la raquette stabilise le rebond et une brique volatile déclenche une réaction en chaîne", () => {
+  const game = create(); game.launch();
+  game.balls[0] = game.newBall(game.paddle.x + 5, game.paddle.y - 12, 180, game.speed);
+  game.step(.02);
+  assert.ok(game.balls[0].vy < 0);
+  assert.ok(Math.abs(game.balls[0].vx) < game.speed * 0.2);
+
+  // Réaction en chaîne sur une brique volatile
+  const game2 = create(); game2.launch();
+  const vBrick = { x: 200, y: 200, width: 120, height: 30, hp: 1, maxHp: 1, label: "CHAIN", color: "#e2b45a", volatile: true };
+  const n1 = { x: 200, y: 245, width: 120, height: 30, hp: 1, maxHp: 1, label: "N1", color: "#c6acff", volatile: false };
+  const n2 = { x: 340, y: 200, width: 120, height: 30, hp: 1, maxHp: 1, label: "N2", color: "#91d5f5", volatile: false };
+  const far = { x: 750, y: 200, width: 120, height: 30, hp: 1, maxHp: 1, label: "FAR", color: "#91d5f5", volatile: false };
+  game2.bricks = [vBrick, n1, n2, far];
+  game2.total = 4;
+  game2.hit(vBrick);
+  assert.equal(n1.hp, 0);
+  assert.equal(n2.hp, 0);
+  assert.equal(far.hp, 1);
+  assert.ok(game2.progress > 0.7);
+});
