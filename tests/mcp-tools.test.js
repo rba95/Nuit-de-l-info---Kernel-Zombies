@@ -126,3 +126,19 @@ test("les outils MCP listent les salles, recherchent des objets et consultent un
   const missingItem = await callMcpTool(handleMcp, 6, "consulter_objet", { id: "introuvable" });
   assert.equal(missingItem.isError, true);
 });
+
+test('les commandes MCP de jeu transmettent la session et retournent les erreurs', async () => {
+  const { createMcpHandler } = await import('@modelcontextprotocol/server');
+  const { createServer } = await import('../mcp-tools.mjs');
+  const session = '12345678-1234-1234-1234-123456789abc.' + 'a'.repeat(48);
+  const calls=[];
+  const handle=createMcpHandler(()=>createServer({museumUrl:new URL('https://museum.example'),listExhibits:async()=>sampleMuseum,findExhibit:async()=>null,
+    remote:{async call(...args){calls.push(args); if(args[2]?.action==='fire') throw new Error('Déconnecté'); return {connected:true};}},
+  }),{legacy:'stateless'});
+  const state=await callMcpTool(handle,1,'etat_jeux',{session});
+  assert.equal(state.structuredContent.connected,true);
+  const command=await callMcpTool(handle,2,'commander_jeu',{session,game:'casse',action:'aim',x:.3});
+  assert.equal(command.isError,undefined);
+  assert.deepEqual(calls[1],['command',session,{game:'casse',action:'aim',x:.3}]);
+  assert.equal((await callMcpTool(handle,3,'commander_jeu',{session,game:'canon',action:'fire'})).isError,true);
+});

@@ -5,6 +5,7 @@ import Script from "next/script";
 import { pieceById, pieces, type Piece } from "@/lib/museum";
 import { paintScene } from "@/lib/scenes";
 import { useMuseum } from "./MuseumState";
+import type { RemoteEvent } from '@/lib/remote-events';
 
 type CasseBrick = {
   x: number;
@@ -272,6 +273,45 @@ export default function CasseSite() {
     setArchiveIdx(next);
     startNewGame(mode, next);
   }, [archiveIdx, mode, startNewGame]);
+
+  useEffect(() => {
+    const onCommand = (event:Event) => {
+      const detail = (event as CustomEvent<RemoteEvent>).detail;
+      const c = detail.command;
+      if (c.game !== 'casse') return;
+      detail.handled = true;
+      try {
+        if (c.action === 'start') {
+          if (!window.CasseSiteEngine) throw new Error('Moteur en cours de chargement.');
+          startNewGame(c.mode ?? mode);
+          document.getElementById('casse-site')?.scrollIntoView();
+          return;
+        }
+        if (c.action === 'stop') { stopGame(); return; }
+        const game = gameRef.current;
+        if (!game) throw new Error('Démarrer le casse-briques avant de le commander.');
+        if (c.action === 'aim') game.aim(c.x! * game.width);
+        else {
+          const actions = {launch:game.launch, pause:game.pause, resume:game.resume, pulse:game.pulse, next:game.nextLevel};
+          const action = actions[c.action as keyof typeof actions];
+          if (!action || !action.call(game)) throw new Error('Action impossible dans cet état du jeu.');
+        }
+      } catch (error) { detail.error = (error as Error).message; }
+    };
+    const snapshot = (event:Event) => {
+      const g = gameRef.current;
+      (event as CustomEvent).detail.casse = g ? {active:true, state:g.state, width:g.width, height:g.height, score:g.score, lives:g.lives, level:g.level, charge:g.charge, paddle:g.paddle, balls:g.balls.map(({x,y,vx,vy,radius})=>({x,y,vx,vy,radius})), bricks:g.bricks.filter(b=>b.hp>0)} : {active:false};
+    };
+    const disconnect = () => { keysRef.current = {left:false,right:false}; gameRef.current?.pause(); };
+    window.addEventListener('kernel:command', onCommand);
+    window.addEventListener('kernel:snapshot', snapshot);
+    window.addEventListener('kernel:disconnect', disconnect);
+    return () => {
+      window.removeEventListener('kernel:command', onCommand);
+      window.removeEventListener('kernel:snapshot', snapshot);
+      window.removeEventListener('kernel:disconnect', disconnect);
+    };
+  }, [mode, startNewGame, stopGame]);
 
   // Boucle de jeu et rendu canvas (uniquement quand actif)
   useEffect(() => {

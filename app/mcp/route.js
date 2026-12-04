@@ -2,6 +2,7 @@ import { createMcpHandler, originValidationResponse } from "@modelcontextprotoco
 import { createServer } from "../../mcp-tools.mjs";
 import { listExhibits } from "@/lib/catalogue";
 import { pieceById } from "@/lib/museum";
+import { createRemoteService } from '../../lib/remote-control.mjs';
 
 export const runtime = "nodejs";
 const vercelHost = process.env.VERCEL_ENV === "production"
@@ -18,7 +19,8 @@ async function handleMcpRequest(request) {
   const handleMcp = createMcpHandler(() => createServer({
     museumUrl,
     listExhibits,
-    findExhibit: pieceById
+    findExhibit: pieceById,
+    remote: createRemoteService(),
   }), { legacy: "stateless" });
 
   return handleMcp.fetch(request);

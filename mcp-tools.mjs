@@ -28,7 +28,7 @@ function withMuseumData(execute) {
   };
 }
 
-export function createServer({ museumUrl, listExhibits, findExhibit }) {
+export function createServer({ museumUrl, listExhibits, findExhibit, remote }) {
   const linkToExhibit = (id) => new URL(`#piece-${id}`, museumUrl).href;
   const server = new McpServer({ name: "kernel-zombies-museum", version: "0.1.0" });
 
@@ -97,5 +97,17 @@ export function createServer({ museumUrl, listExhibits, findExhibit }) {
     return { ...objet, lien: linkToExhibit(id) };
   }));
 
+  if (remote) {
+    const session = z.string().regex(/^[a-f0-9-]{36}\.[a-f0-9]{48}$/).describe('Clé temporaire affichée dans le panneau Contrôle distant du navigateur.');
+    server.registerTool('etat_jeux', {
+      description: 'Lit les états du casse-briques et du canon, la connexion et les derniers accusés de réception.',
+      inputSchema: z.object({ session }), annotations: readOnly,
+    }, withMuseumData(({ session }) => remote.call('read', session)));
+    server.registerTool('commander_jeu', {
+      description: 'Pilote le casse-briques (casse) ou le canon. Coordonnées normalisées 0..1. Une commande acceptée est en attente : vérifier etat_jeux pour son résultat. Garder le navigateur visible.',
+      inputSchema: z.object({session, game:z.enum(['casse','canon']), action:z.enum(['start','stop','aim','launch','pause','resume','pulse','next','fire','weapon','scroll']), x:z.number().min(0).max(1).optional(), y:z.number().min(0).max(1).optional(), weapon:z.enum(['plasma','laser','mega']).optional(), mode:z.enum(['arcade','detente']).optional()}),
+      annotations: {readOnlyHint:false, destructiveHint:false, idempotentHint:false, openWorldHint:false},
+    }, withMuseumData(({session, ...command}) => remote.call('command', session, command)));
+  }
   return server;
 }

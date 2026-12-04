@@ -889,6 +889,26 @@
     start.focus({ preventScroll: true });
   }
 
+  window.addEventListener('kernel:snapshot', event => {
+    event.detail.canon = game ? {active:true, score:game.score, weapon:game.mode, aim:game.aim, viewport:{width:innerWidth,height:innerHeight}, targets:game.targets, won:!!game.won} : {active:false};
+  });
+  window.addEventListener('kernel:command', event => {
+    const {command:c} = event.detail;
+    if (c.game !== 'canon') return;
+    event.detail.handled = true;
+    try {
+      if (c.action === 'start') { enter(); return; }
+      if (c.action === 'stop') { leave(); return; }
+      if (!game) throw new Error('Démarrer le canon avant de le commander.');
+      if (c.action === 'aim') { game.aim = {x:c.x*(innerWidth-1), y:c.y*(innerHeight-1)}; schedule(); }
+      else if (c.action === 'weapon') setMode(c.weapon);
+      else if (c.action === 'fire') { begin('remote'); stopFiring(); }
+      else if (c.action === 'scroll') window.scrollTo({top:c.y*Math.max(0,surfaceHeight()-innerHeight),behavior:'instant'});
+      else throw new Error('Commande canon inconnue.');
+    } catch (error) { event.detail.error = error.message; }
+  });
+  window.addEventListener('kernel:disconnect', stopFiring);
+
   canvas.addEventListener("pointerdown", (e) => {
     if (!game || !e.isPrimary || e.button !== 0) return;
     if (game.won) {

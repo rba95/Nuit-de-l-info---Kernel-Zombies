@@ -16,5 +16,14 @@ async function readMuseum(path) {
 await serveStdio(() => createServer({
   museumUrl,
   listExhibits: () => readMuseum("/api/vitrines"),
-  findExhibit: (id) => readMuseum(`/api/vitrines/${id}`)
+  findExhibit: (id) => readMuseum(`/api/vitrines/${id}`),
+  remote: { async call(op, session, command) {
+    const response = await fetch(new URL('/api/remote', museumUrl), {
+      method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${session}`},
+      body:JSON.stringify({op, command}), signal:AbortSignal.timeout(7000),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.erreur || 'Contrôle distant indisponible.');
+    return result;
+  } },
 }));
