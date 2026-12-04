@@ -10,9 +10,9 @@ Le serveur MCP du projet est accessible à l’adresse :
 2. Cliquer sur **+**, puis **Add custom MCP server**.
 3. Nommer la connexion, par exemple `Kernel Zombies`.
 4. Dans **Connection**, coller l’URL MCP ci-dessus.
-5. Choisir l’authentification proposée par ChatGPT, puis confirmer l’ajout.
+5. Choisir comme authentification "Sans authentification".
 6. Dans une conversation, sélectionner le plugin et demander par exemple :  
-   `Appelle etat_jeux et indique quels mini-jeux sont disponibles.`
+   `Utilise le canon et tire aléatoirement sur la page.`
 
 La disponibilité des serveurs MCP personnalisés dépend du forfait et des autorisations de l’espace de travail. [Guide officiel ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
