@@ -1,149 +1,125 @@
-# Les Archives de demain
+# Les Archives de demain — Kernel Zombies (Nuit de l'Info 2026)
 
-Le musée de l’innovation scientifique et technologique, de **2006 à 2046**, par **Kernel Zombies** pour la Nuit de l’Info 2026.
+[![TPS CI/CD — Kaizen Quality Gate](https://github.com/rba95/Nuit-de-l-info---Kernel-Zombies/actions/workflows/tps-quality.yml/badge.svg)](https://github.com/rba95/Nuit-de-l-info---Kernel-Zombies/actions/workflows/tps-quality.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=rba95_Nuit-de-l-info---Kernel-Zombies&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=rba95_Nuit-de-l-info---Kernel-Zombies)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=rba95_Nuit-de-l-info---Kernel-Zombies&metric=coverage)](https://sonarcloud.io/summary/new_code?id=rba95_Nuit-de-l-info---Kernel-Zombies)
 
-Cette version réunit le site de Rayane (direction artistique, nœud de mémoire, vitrines animées, carnet, défi, API) et celui de Georges (plan interactif, cinq portes, frise, faille temporelle, réserve 2046).
+**Les Archives de demain** est un musée interactif entièrement en 2D retraçant 40 ans d'avancées scientifiques, écologiques et technologiques (**2006 – 2046**), réalisé par l'équipe **Kernel Zombies** pour la **Nuit de l'Info 2026**.
 
-## Lancer le musée
+---
 
-Avec Node.js 20 ou plus récent, un seul script installe les dépendances, compile le site et démarre le musée (avec l'API `/api/vitrines` et le serveur MCP `/mcp`) :
+## Sujet national & Défis relevés
 
-- **Windows** : double-cliquez sur `start.bat` (ou lancez `start.bat` dans un terminal ; `start.bat dev` pour le mode développement, `start.bat rebuild` pour forcer une recompilation).
-- **macOS / Linux** :
+| Sujet / Défi | Problématique | Réponse implémentée par Kernel Zombies |
+| :--- | :--- | :--- |
+| **Sujet national — Nuit de l'Info 2026**<br>*Le Musée des réussites de l'Humanité (2006–2046)* | *« Vous revenez de 2046 et vos souvenirs s'effacent. »* Faire découvrir les découvertes marquantes (2006–2026) et les futurs souhaitables (2034–2046) via une interface éditoriale vivante. | **Musée 2D complet** : **TimeGlobe** interactif `2006 ↔ 2046` (`TimeGlobe.tsx`), table documentaire **« Archives de l'humanité »** avec loupe optique & comparateur Avant/Après (`ArchivesTable.tsx`), **5 salles** (`/salle/[slug]`), vitrines à phases zoomables (`VitrineDialog.tsx`), jauge **Mémoire 2046**, **Réserve 2046** participative et carnet exportable. |
+| **Défi officiel « Casse-site »**<br>[Fiche du défi](https://www.nuitdelinfo.com/defis/01a21886-6d95-7ee9-972f-0a2a1b2b027d) | Intégrer un casse-site / casse-briques ludique, réactif et rejouable directement au cœur du musée, sans casser la lisibilité. | **Casse-site 2D (`/#casse-site`)** (`CasseSite.tsx`, `casse-engine.js`) révélant une archive cachée sous la mise en page, avec rebond différentié (centre stabilisant / bords directionnels), briques volatiles en réaction en chaîne, commandes clavier/souris/tactiles + **mode Canon sur la page** (3 armes, combos, correction du bug de coordonnées dans le défilement horizontal `canon-coords.js`). |
+| **Défi Red Bull — « Prends tes ailes ! »**<br>[Fiche du défi](https://www.nuitdelinfo.com/defis/01a22c65-1a7a-7ec5-af15-6634b2c866b0) | Maintenir la consommation mémoire du navigateur strictement sous le plafond de **300 Mo** tout au long de la visite et des jeux, sans fuites mémoire. | **Compteur RAM Red Bull temps réel** fixe et indestructible en haut à droite (`MemoryBar.tsx` + `public/redbull-logo.svg`, protégé au-dessus du mode canon). Pools fixes de particules (`80`) et d'ondes (`10`), libération des boucles `requestAnimationFrame` et timers : pic mesuré sous Edge headless (CDP) à **`8,46 Mo`** JS heap après 3 relances consécutives. |
+| **Défi Toyota — TPS**<br>*Toyota Production System (Kaizen & Quality Gate)* | Appliquer les principes TPS (*Jidoka*, amélioration continue, non-régression) via une chaîne CI/CD automatisée, des tests couverts et un Quality Gate sain. | **Pipeline GitHub Actions** ([`.github/workflows/tps-quality.yml`](.github/workflows/tps-quality.yml)) exécutant à chaque push/PR : `npm install`, **12 tests unitaires & régression** (`94,17 %` de couverture ligne), génération **LCOV** (`coverage/lcov.info`), build Next.js, contrôle TypeScript et analyse **SonarQube Cloud** (`Quality Gate : Passed`, `sonar-project.properties`). |
+| **Défi MCP / Assistant IA & Cybersécurité** | Permettre à un assistant IA (VS Code, Cursor, Claude…) d'explorer le catalogue du musée de façon fiable et sécurisée. | **Serveur MCP Streamable HTTP** exposé sur `POST /mcp` + API REST `/api/vitrines` avec 3 outils typés Zod (`lister_salles`, `rechercher_objets`, `consulter_objet`), plus branche dédiée `feat/mcp-cyberg-security` (durcissement DevSecOps). |
+
+---
+
+## Démarrage rapide
+
+Prérequis : **Node.js 20+** et **npm** ([nodejs.org](https://nodejs.org/)).
+
+### Option 1 — Scripts automatiques (installation + build + lancement)
+
+- **Windows :** double-cliquez sur `start.bat` (ou lancez dans un terminal) :
+  ```bat
+  start.bat          :: installe les dependances, compile si besoin et demarre sur :3000
+  start.bat dev      :: installe et demarre en mode developpement
+  start.bat rebuild  :: force une recompilation puis demarre
+  ```
+- **macOS / Linux :**
+  ```sh
+  ./start.sh         # installe, compile et demarre en production sur http://localhost:3000
+  ./start.sh dev     # installe et demarre en mode developpement
+  PORT=3001 ./start.sh
+  ```
+
+### Option 2 — Commandes npm
 
 ```sh
-./start.sh        # installation + build + démarrage en production
-./start.sh dev    # installation + démarrage en mode développement
+npm run setup        # npm install --no-audit --no-fund && npm run build
+npm start            # démarre le serveur de production sur http://localhost:3000
 ```
 
-Ou manuellement avec npm :
+En développement à chaud : `npm run dev`.
+
+---
+
+## Visite et fonctionnalités 2D
+
+- **Hall & Globe temporel (`2006 ↔ 2046`) :** globe terrestre interactif en nuage de points (`components/TimeGlobe.tsx`) synchronisé avec un curseur chronologique. Glisser vers la gauche revient vers 2006, glisser vers la droite avance vers 2046 tout en affichant l'archive marquante correspondante.
+- **Compteur mémoire temps réel Red Bull :** barre fixe en haut à droite (`components/MemoryBar.tsx` + `public/redbull-logo.svg`) affichant la RAM JS utilisée en temps réel sur un plafond de `300 Mo`, protégée au-dessus du mode canon (`pointer-events: none`, `z-index` supérieur) pour rester immobile et intacte même sous les tirs.
+- **Table de consultation « Archives de l'humanité » :** section documentaire (`components/ArchivesTable.tsx`, `lib/archives.ts`) équipée d'une loupe optique (`×1,5` à `×3,2`), d'un comparateur Avant/Après interactif et d'annotations dépliables, avec retour rapide sur mobile.
+- **Plan du musée & 5 salles :** accès aux salles **Cosmos**, **Vivant**, **Numérique**, **Matière** et **Planète** (`/salle/[slug]`), et ouverture de chaque pièce en vitrine modale (`components/VitrineDialog.tsx`) avec lecteur de phases (`01`, `02`, `03`) et zoom d'inspection.
+- **« Vingt ans qui ont compté » & Canon sur la page :** défilement horizontal avec tirs ancrés au repère de chaque section (`public/arcade/canon-coords.js` + `public/arcade/canon.js`), 3 armes (**Plasma**, **Laser**, **Méga-Onde**), multiplicateur de combo et cibles bonus.
+- **Casse-site 2D (`/#casse-site`) :** casse-briques rejouable intégré à la page (`components/CasseSite.tsx` + `public/arcade/casse-engine.js`) où le visiteur détruit la mise en page pour révéler une archive cachée. Rebond différentié (centre stabilisant / bords directionnels), briques volatiles en réaction en chaîne, commandes clavier (`←`/`→`/`Espace`/`R`/`Échap`), souris et tactiles.
+- **La Faille, Réserve 2046 & Atelier :** jauge **Mémoire 2046** dans l'en-tête, dépôt de créations dans la réserve 2046, carnet de visite exportable et quiz « À quelle date ? ».
+
+---
+
+## Mesures & Vérifications
+
+- **Tests & couverture (`node --test --experimental-test-coverage tests/*.test.js`) :**
+  - **12 / 12 tests réussis**, **94,17 %** de couverture ligne (`canon-coords.js` : `88,17 %`, `casse-engine.js` : `95,83 %`).
+  - Test de régression ciblé (`tests/canon-transition.test.js`) sur la conservation des trajectoires de projectiles lors du passage au défilement horizontal, des allers-retours rapides et sur les éléments épinglés.
+- **Benchmark mémoire (Edge headless via CDP) :**
+  - Chargement initial : `7,21 Mo` JS heap (`6,57 Mo` CDP)
+  - Consultation des Archives : `7,27 Mo` JS heap (`5,98 Mo` CDP)
+  - En partie Casse-site : `8,38 Mo` JS heap (`6,97 Mo` CDP)
+  - Après 3 relances consécutives : **`8,46 Mo` max** (`7,12 Mo` CDP, `4 324` nœuds DOM)
+
+---
+
+## API REST & Serveur MCP
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /api/vitrines` | Période, total et catalogue chronologique complet |
+| `GET /api/vitrines?salle=cosmos` | Filtre par salle (`cosmos`, `vivant`, `numerique`, `matiere`, `planete`, `avenir`) |
+| `GET /api/vitrines/[id]` | Fiche détaillée d'une vitrine (ex. `/api/vitrines/webb`) |
+| `POST /mcp` | Serveur MCP Streamable HTTP (`kernel-zombies-museum`) |
+
+Outils exposés sur `/mcp` (et configurés dans `.vscode/mcp.json`) :
+- `lister_salles`
+- `rechercher_objets` (`mots_cles`, `salle`)
+- `consulter_objet` (`id`)
+
+---
+
+## Architecture du dépôt
+
+| Chemin | Rôle |
+| --- | --- |
+| `app/page.tsx`, `app/layout.tsx`, `app/globals.css` | Pages Next.js 16, métadonnées et direction artistique 2D |
+| `app/salle/[slug]/page.tsx` | Pages statiques des 5 salles du musée |
+| `app/api/vitrines/`, `app/mcp/` | Routes API REST et serveur MCP HTTP |
+| `components/TimeGlobe.tsx` | Globe terrestre interactif `2006 ↔ 2046` |
+| `components/ArchivesTable.tsx`, `lib/archives.ts` | Table de consultation documentaire avec loupe et comparateur |
+| `components/CasseSite.tsx`, `public/arcade/casse-engine.js` | Casse-site 2D et moteur physique / collisions |
+| `components/PageCannon.tsx`, `public/arcade/canon.js`, `public/arcade/canon-coords.js` | Mode Canon sur la page et projection par repère |
+| `components/MemoryBar.tsx`, `public/redbull-logo.svg` | Compteur RAM temps réel Red Bull fixe au-dessus du canon |
+| `tests/casse-engine.test.js`, `tests/canon-transition.test.js` | Suite de 12 tests unitaires et de régression |
+| `start.bat`, `start.sh` | Scripts d'installation et de démarrage clé en main |
+
+### Branches Git
+- `main` : version finale complète (2D, MCP, défis Red Bull / Casse-site / Toyota TPS).
+- `feat/mcp-cyberg-security` : commits de durcissement sécurité MCP / DevSecOps (`yacine`).
+- `archive/*` : historique conservé des prototypes précédents (`v1-musee-nextjs`, `v2-website-merge`, `v2-mcp-museum`, `v3-fps-3d-4-eras`).
+
+---
+
+## Déploiement sur Vercel
 
 ```sh
-npm run setup     # installe les dépendances et compile le site
-npm start         # démarre le serveur sur http://localhost:3000/
-```
-
-Ouvrez **http://localhost:3000/** (ou changez de port avec `PORT=3001 ./start.sh`). Pour développer à chaud : `npm run dev`.
-
-## Le parcours
-
-- **Hall** : le nœud de mémoire (Canvas) et la jauge **Mémoire 2046**. Elle commence à 84 % et baisse quand le visiteur est inactif. Elle remonte à 100 % quand il ouvre une vitrine, garde un souvenir ou ravive une création.
-- **Visite guidée** : trois étapes, de James Webb à la carte des refuges frais.
-- **Plan du musée** : plan interactif, cinq portes et la faille vers la réserve 2046.
-- **Cinq salles** (`/salle/cosmos`, `vivant`, `numerique`, `matiere`, `planete`) : 38 archives réelles sourcées.
-- **Frise** : toutes les archives en galerie horizontale. La frise latérale permet de sauter à une année.
-- **La Faille** puis la **Réserve 2046** : 11 créations imaginées qui s’effacent si on ne les ravive pas. Le visiteur peut déposer la sienne.
-- **Atelier** : carnet de visite exportable et défi « À quelle date ? ».
-
-Chaque pièce s’ouvre en **vitrine** (`#piece-webb`, `#etape-1`…). Huit vitrines ont une scène animée avec une tête de lecture.
-
-## Visiter au clavier
-
-- **Tab** et **Entrée** pour choisir une vitrine, **←** et **→** pour passer à la précédente ou à la suivante, **Échap** pour fermer.
-- Avec le réglage de réduction des mouvements, les animations s’affichent directement à leur état final et la galerie horizontale devient une grille.
-
-## API
-
-| Route GET | Résultat |
-| --- | --- |
-| `/api/vitrines` | Période, nombre de vitrines et catalogue chronologique |
-| `/api/vitrines?salle=cosmos` | Archives d’une salle (`cosmos`, `vivant`, `numerique`, `matiere`, `planete`) |
-| `/api/vitrines?salle=avenir` | Créations imaginées pour 2046 |
-| `/api/vitrines/webb` | Cartel et données d’une vitrine |
-
-Une salle inconnue renvoie `400`. Une vitrine inconnue renvoie `404`.
-
-## Interroger le musée avec un assistant MCP
-
-Démarrez le musée avec `npm run dev`. Dans VS Code, ouvrez le dossier du dépôt, puis utilisez **MCP: List Servers** pour démarrer `musee-kernel-zombies`. Le serveur local appelle l’API du musée sur `http://127.0.0.1:3000/`. Si vous utilisez un autre port, définissez `MUSEUM_URL` dans le champ `env` de la configuration MCP.
-
-| Outil | Exemple d’appel |
-| --- | --- |
-| `lister_salles` | `{}` |
-| `rechercher_objets` | `{"mots_cles":"James Webb","salle":"cosmos"}` |
-| `consulter_objet` | `{"id":"webb"}` |
-
-Le serveur MCP HTTP est disponible sur `/mcp`. Dans VS Code, l’entrée `musee-kernel-zombies-distant` pointe vers le [serveur MCP public](https://kernel-zombies-museum.vercel.app/mcp). Dans Cursor, ajoutez cette URL comme serveur Streamable HTTP.
-
-Dans le chat, essayez « Avec les outils du musée, liste les salles, puis retrouve James Webb et donne-moi la source et le lien de sa vitrine. »
-
-## Déployer sur Vercel
-
-Depuis la racine du dépôt, sur la branche à publier, lancez les commandes suivantes. Vous pouvez déployer les fichiers locaux depuis votre compte Vercel sans connecter le dépôt GitHub.
-
-```sh
-npm ci
-npm run build
+npm run setup
 npx vercel login
 npx vercel link --project kernel-zombies-museum
-npx vercel deploy
-```
-
-Sélectionnez le projet existant si vous y avez accès. Pour déployer sur votre propre compte, remplacez `kernel-zombies-museum` par le nom de votre projet. Le premier déploiement d’un nouveau projet est publié en production. Sur un projet existant, `npx vercel deploy` crée une prévisualisation.
-
-Sur l’URL renvoyée par Vercel, ouvrez le musée à la racine et vérifiez que `/api/vitrines/webb` renvoie la fiche de James Webb. Dans VS Code, remplacez l’adresse de `musee-kernel-zombies-distant` dans `.vscode/mcp.json` par l’URL du déploiement suivie de `/mcp`, puis testez les trois outils.
-
-Une fois la prévisualisation vérifiée, publiez sur le domaine de production du projet.
-
-```sh
 npx vercel deploy --prod
 ```
 
-Pour le jury, partagez le [musée](https://kernel-zombies-museum.vercel.app/) et le [serveur MCP](https://kernel-zombies-museum.vercel.app/mcp). Vérifiez l’accès au musée en navigation privée et l’accès à l’endpoint depuis un client MCP, avec les mêmes URL que celles que vous enverrez.
-
-## Modifier le projet
-
-| Fichier | Contenu |
-| --- | --- |
-| `lib/museum.ts` | Salles, archives, créations 2046, vitrines animées, parcours guidé |
-| `lib/scenes.ts` | Nœud de mémoire et scènes Canvas des vitrines |
-| `app/page.tsx` | Le hall et toutes ses sections |
-| `app/salle/[slug]/page.tsx` | Les pages des salles |
-| `app/api/vitrines/` | L’API |
-| `components/` | Vitrine, plan, frise latérale, réserve 2046, carnet, défi, animations |
-| `app/globals.css` | Direction artistique |
-
-Les images des archives viennent de Wikimedia Commons, avec leur crédit dans chaque vitrine.
-
-## Quatre époques synchronisées
-
-Le sélecteur `2006 | 2015 | 2026 | 2046` de l’en-tête change l’époque de tout le musée. Le choix est gardé dans le navigateur (`localStorage`, clé `kernel-zombies.era`) et posé sur `html[data-era]` avant le premier affichage.
-
-| Époque | Style | Repères |
-| --- | --- | --- |
-| `2006` | Terminal Tech | gunmetal `#111722`, panneaux titane à coins coupés, cyan `#35d0e8`, étiquettes ambre `#ff9d3b` |
-| `2015` | Material Design 1.0 | thème clair `#eceff4`, cartes blanches surélevées, onglets cobalt `#1d4ed8`, hero cobalt → turquoise |
-| `2026` | Dark Éditorial (défaut) | obsidienne `#121218`, serif ivoire et italique lavande `#ceaefa`, boutons citron `#deff89` |
-| `2046` | Bio-Spatial | aurore teal/violet, en-tête en capsule, verre arrondi et iridescent, menthe `#72ffd2` |
-
-Ouvrir une vitrine applique l’époque de sa pièce (2006–2012 → 2006, 2013–2018 → 2015, 2019–2030 → 2026, ensuite → 2046) et propose de revenir à la précédente. Le nœud du hall change aussi de couleur. Toutes les variables sont dans `app/globals.css`, et `lib/era.ts` rassemble les époques et les couleurs partagées par les canvas.
-
-## Mode FPS 3D
-
-**Mode FPS 3D** dans l’en-tête, ou `/fps`, ouvre la galerie Three.js. `/fps?salle=cosmos` (ou `vivant`, `numerique`, `matiere`, `planete`, `reserve`) remplit les huit vitrines avec cette salle.
-
-- **ZQSD**, WASD ou les flèches pour marcher (Maj pour courir), la souris pour regarder, le **clic** pour tirer au laser.
-- **1 · 2 · 3 · 4** changent d’époque en direct : architecture, matériaux, lumières, brouillard, arme, laser et HUD.
-- Tirer sur une vitrine la scanne. La mémoire 2046 remonte et la trace apparaît aussi sur le site. **E** ouvre son cartel, **C** l’ajoute au carnet.
-- **Échap** libère la souris. Sur écran tactile, glissez pour regarder et utilisez les boutons.
-
-| Fichier | Contenu |
-| --- | --- |
-| `lib/fps3d/theme.ts` | Thèmes 3D des quatre époques |
-| `lib/fps3d/world.ts` | Salle, vitrines holographiques, nœud de mémoire, particules, collisions |
-| `lib/fps3d/weapon.ts` | Arme procédurale, balancement, recul, flash |
-| `lib/fps3d/laser.ts` | Faisceau, hélice, anneaux, onde et gerbe d’impact |
-| `lib/fps3d/engine.ts` | Rendu, bloom, contrôles, tir et `applyFpsEra(era)` |
-| `components/FpsGallery.tsx` | HUD, panneau d’entrée, raccourcis, commandes tactiles |
-
-Si la machine peine, le bloom se coupe tout seul.
-
-## Casse-site en première personne (version classique)
-
-L’ancienne galerie en raycasting reste ouverte sur **`/fps/classique`**.
-
-Depuis la galerie 3D, suivez **Version classique**. La galerie relie le hall, les cinq salles et la réserve selon les passages du plan. Au clavier, ZQSD ou WASD déplacent le visiteur et les flèches orientent la vue. La souris permet de regarder, le clic ou Espace de tirer et L de sélectionner le laser. Sur mobile, les boutons déplacent le visiteur et un glissement oriente la vue.
-
-Après un tir sur une porte ou une œuvre, appuyer sur Échap puis **Voir l’impact sur le site**. La trace est stockée par surface à des coordonnées relatives. Elle reste au même endroit dans les deux vues, même après un redimensionnement ou un rechargement du même onglet. Le sol, le plafond et les murs de circulation servent de décor. Les anciens modes canon et casse-briques restent accessibles dans [l’arcade](public/arcade/index.html).
-
-Depuis l’accueil ou une salle, **Canon sur la page** permet également de tirer sur le site entier, au canon ou au laser, jusqu’à obtenir une page blanche. Le curseur **Défiler** donne accès au reste de la page pendant le jeu. Échap termine la manche.
+Les crédits iconographiques des archives (Wikimedia Commons, NASA, ESO) figurent dans chaque vitrine et sur la table des archives.
