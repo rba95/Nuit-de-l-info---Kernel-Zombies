@@ -74,7 +74,7 @@ export default function RemoteControl() {
     return ()=>{cancelled=true; clearTimeout(timer); disconnect(); window.removeEventListener('pagehide',unload); document.removeEventListener('visibilitychange',visibility);};
   },[session]);
   return <aside aria-label="Contrôle distant Kernel" style={{position:'fixed',bottom:12,right:12,zIndex:2147483647,maxWidth:330,padding:12,background:'#191d21',color:'#fff',border:'1px solid #c6acff',borderRadius:8,fontSize:13}}>
-    <details><summary>Contrôle distant Kernel {session?'· actif':''}</summary>
+    <details><summary><span className="remote-summary"><span>Contrôle distant Kernel {session?'· actif':''}</span><span className="challenge-logo cyberg-challenge-logo" aria-label="Défi Cyberg"><img src="/cyberg-logo.png" alt="Cyberg" /></span></span></summary>
       <p role="status">{message}</p>
       {session?<><label>Clé temporaire <input aria-label="Clé temporaire Kernel" readOnly value={session.session} onFocus={e=>e.target.select()} style={{width:'100%'}} /></label><p>Gardez cet onglet visible. La clé permet de commander les deux jeux.</p><button type="button" onClick={disable}>Couper le contrôle</button></>:<button type="button" disabled={busy} onClick={enable}>{busy?'Connexion…':'Autoriser le contrôle'}</button>}
     </details>

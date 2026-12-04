@@ -1471,6 +1471,20 @@ canvas.fps-damage { position: absolute; inset: 0; width: 100%; height: 100%; z-i
     padding: 0.3rem 0.58rem;
     gap: 0.45rem;
   }
+  .challenge-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 4px;
+    padding: 2px 5px;
+  }
+  .challenge-logo img { display: block; width: auto; height: 22px; max-width: 82px; object-fit: contain; }
+  .capgemini-challenge-logo img { height: 24px; max-width: 72px; }
+  .remote-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .cyberg-challenge-logo img { height: 20px; max-width: 76px; }
   .rb-mem-logo { width: 30px; max-height: 19px; }
   .rb-mem-info { min-width: 5.4rem; }
   .rb-mem-val { font-size: 0.64rem; }

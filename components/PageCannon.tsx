@@ -6,6 +6,9 @@ export default function PageCannon() {
       <button id="canon-start" className="page-cannon-start" data-museum-page hidden aria-label="Casser la page avec le petit personnage">
         <span className="canon-dot" aria-hidden="true" />
         <span>Canon sur la page</span>
+        <span className="challenge-logo capgemini-challenge-logo" aria-label="Défi Capgemini">
+          <img src="/capgemini-logo.png" alt="Capgemini" />
+        </span>
       </button>
       <div id="canon-layer" hidden>
         <canvas id="canon-view" tabIndex={0} aria-label="Flèches pour viser, Espace pour tirer, 1/2/3 ou L pour changer d’arme, Échap pour quitter." />
