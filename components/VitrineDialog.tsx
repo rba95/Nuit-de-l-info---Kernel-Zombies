@@ -6,6 +6,7 @@ import { guide, pieceById, pieces, roomById, type Piece } from "@/lib/museum";
 import { clamp, paintScene } from "@/lib/scenes";
 import { getLenis } from "@/lib/lenis";
 import { useMuseum } from "./MuseumState";
+import { eraForYear, type Era } from "@/lib/era";
 import PieceArt from "./PieceArt";
 
 type Route = { piece: Piece; index: number; voyage: boolean } | { exit: true } | null;
@@ -42,7 +43,10 @@ export default function VitrineDialog() {
   const [reduced, setReduced] = useState(false);
   const raf = useRef(0);
   const startedAt = useRef(0);
-  const { saved, toggleSave, restore } = useMuseum();
+  const { saved, toggleSave, restore, era, setEra } = useMuseum();
+  const [eraNote, setEraNote] = useState<{ from: Era; to: Era } | null>(null);
+  const eraRef = useRef(era);
+  eraRef.current = era;
 
   const piece = route && "piece" in route ? route.piece : null;
   const scene = piece?.vitrine?.scene;
@@ -100,7 +104,16 @@ export default function VitrineDialog() {
       titleRef.current?.focus({ preventScroll: true });
       restore();
     }
-  }, [route, restore]);
+    // Synchronisation : la vitrine applique l’époque de sa pièce (2006 → 2006, 2015–2016 → 2015, 2019–2022 → 2026, 2034–2046 → 2046)
+    if (route && "piece" in route) {
+      const target = eraForYear(route.piece.year);
+      if (target !== eraRef.current) {
+        setEraNote((n) => ({ from: n?.from ?? eraRef.current, to: target }));
+        setEra(target);
+      }
+    }
+    if (!route) setEraNote(null);
+  }, [route, restore, setEra]);
 
   // Animation de la scène
   const stop = useCallback(() => {
@@ -186,6 +199,14 @@ export default function VitrineDialog() {
             ? `Porte ${room.door} · ${room.name} / ${voyage ? `Étape ${index + 1} sur ${len}` : `Vitrine ${index + 1} sur ${len}`}`
             : "Sortie du musée"}
         </p>
+        {eraNote && eraNote.from !== era && (
+          <p className="era-note mono" role="status">
+            Époque {era} appliquée ·{" "}
+            <button type="button" onClick={() => { setEra(eraNote.from); setEraNote(null); }}>
+              Revenir à {eraNote.from}
+            </button>
+          </p>
+        )}
         <button type="button" className="button close" onClick={close}>
           Fermer <span aria-hidden="true">×</span>
         </button>

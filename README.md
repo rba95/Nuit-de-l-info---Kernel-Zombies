@@ -95,9 +95,44 @@ Pour le jury, partagez le [musée](https://kernel-zombies-museum.vercel.app/) et
 
 Les images des archives viennent de Wikimedia Commons, avec leur crédit dans chaque vitrine.
 
-## Casse-site en première personne
+## Quatre époques synchronisées
 
-Ouvrir **Casse-site FPS** dans le hall, ou **Entrer en FPS dans cette salle** sur une page de salle. La galerie relie le hall, les cinq salles et la réserve selon les passages du plan. Au clavier, ZQSD ou WASD déplacent le visiteur et les flèches orientent la vue. La souris permet de regarder, le clic ou Espace de tirer et L de sélectionner le laser. Sur mobile, les boutons déplacent le visiteur et un glissement oriente la vue.
+Le sélecteur `2006 | 2015 | 2026 | 2046` de l’en-tête change l’époque de tout le musée. Le choix est gardé dans le navigateur (`localStorage`, clé `kernel-zombies.era`) et posé sur `html[data-era]` avant le premier affichage.
+
+| Époque | Style | Repères |
+| --- | --- | --- |
+| `2006` | Terminal Tech | gunmetal `#111722`, panneaux titane à coins coupés, cyan `#35d0e8`, étiquettes ambre `#ff9d3b` |
+| `2015` | Material Design 1.0 | thème clair `#eceff4`, cartes blanches surélevées, onglets cobalt `#1d4ed8`, hero cobalt → turquoise |
+| `2026` | Dark Éditorial (défaut) | obsidienne `#121218`, serif ivoire et italique lavande `#ceaefa`, boutons citron `#deff89` |
+| `2046` | Bio-Spatial | aurore teal/violet, en-tête en capsule, verre arrondi et iridescent, menthe `#72ffd2` |
+
+Ouvrir une vitrine applique l’époque de sa pièce (2006–2012 → 2006, 2013–2018 → 2015, 2019–2030 → 2026, ensuite → 2046) et propose de revenir à la précédente. Le nœud du hall change aussi de couleur. Toutes les variables sont dans `app/globals.css`, et `lib/era.ts` rassemble les époques et les couleurs partagées par les canvas.
+
+## Mode FPS 3D
+
+**Mode FPS 3D** dans l’en-tête, ou `/fps`, ouvre la galerie Three.js. `/fps?salle=cosmos` (ou `vivant`, `numerique`, `matiere`, `planete`, `reserve`) remplit les huit vitrines avec cette salle.
+
+- **ZQSD**, WASD ou les flèches pour marcher (Maj pour courir), la souris pour regarder, le **clic** pour tirer au laser.
+- **1 · 2 · 3 · 4** changent d’époque en direct : architecture, matériaux, lumières, brouillard, arme, laser et HUD.
+- Tirer sur une vitrine la scanne. La mémoire 2046 remonte et la trace apparaît aussi sur le site. **E** ouvre son cartel, **C** l’ajoute au carnet.
+- **Échap** libère la souris. Sur écran tactile, glissez pour regarder et utilisez les boutons.
+
+| Fichier | Contenu |
+| --- | --- |
+| `lib/fps3d/theme.ts` | Thèmes 3D des quatre époques |
+| `lib/fps3d/world.ts` | Salle, vitrines holographiques, nœud de mémoire, particules, collisions |
+| `lib/fps3d/weapon.ts` | Arme procédurale, balancement, recul, flash |
+| `lib/fps3d/laser.ts` | Faisceau, hélice, anneaux, onde et gerbe d’impact |
+| `lib/fps3d/engine.ts` | Rendu, bloom, contrôles, tir et `applyFpsEra(era)` |
+| `components/FpsGallery.tsx` | HUD, panneau d’entrée, raccourcis, commandes tactiles |
+
+Si la machine peine, le bloom se coupe tout seul.
+
+## Casse-site en première personne (version classique)
+
+L’ancienne galerie en raycasting reste ouverte sur **`/fps/classique`**.
+
+Depuis la galerie 3D, suivez **Version classique**. La galerie relie le hall, les cinq salles et la réserve selon les passages du plan. Au clavier, ZQSD ou WASD déplacent le visiteur et les flèches orientent la vue. La souris permet de regarder, le clic ou Espace de tirer et L de sélectionner le laser. Sur mobile, les boutons déplacent le visiteur et un glissement oriente la vue.
 
 Après un tir sur une porte ou une œuvre, appuyer sur Échap puis **Voir l’impact sur le site**. La trace est stockée par surface à des coordonnées relatives. Elle reste au même endroit dans les deux vues, même après un redimensionnement ou un rechargement du même onglet. Le sol, le plafond et les murs de circulation servent de décor. Les anciens modes canon et casse-briques restent accessibles dans [l’arcade](public/arcade/index.html).
 

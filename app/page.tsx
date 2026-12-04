@@ -6,7 +6,7 @@ import FutureWing from "@/components/FutureWing";
 import MuseumMap from "@/components/MuseumMap";
 import ExhibitImage from "@/components/ExhibitImage";
 import PieceArt from "@/components/PieceArt";
-import Knot from "@/components/Knot";
+import EraHall from "@/components/EraHall";
 import Atelier from "@/components/Atelier";
 import Split from "@/components/Split";
 import Outro from "@/components/Outro";
@@ -38,53 +38,8 @@ export default function Home() {
       </div>
 
       <main id="contenu">
-        {/* ——— Hall ——— */}
-        <section className="hero corners" id="hall" aria-labelledby="titre">
-          <div className="architecture">
-            <div className="hero-inner">
-              <div className="intro">
-                <p className="kicker hero-kicker">Exposition permanente / 2006 — 2046</p>
-                <h1 id="titre" className="hero-title">
-                  <span className="line">
-                    <Split text="Les Archives" />
-                  </span>
-                  <span className="line line-em">
-                    <Split text="de demain." />
-                  </span>
-                </h1>
-                <p className="invitation hero-fade">
-                  Vous revenez de 2046. Vos souvenirs s’effacent. Traversez quarante ans de réussites humaines, poussez les
-                  cinq portes du musée et choisissez ce que vous voulez transmettre.
-                </p>
-                <div className="actions hero-fade">
-                  <a className="button primary" href="#etape-1" data-cursor="Entrer">
-                    Entrer dans le musée
-                  </a>
-                  <a className="button" href="#plan">
-                    Explorer le plan
-                  </a>
-                  <Link className="button" href="/fps">Visiter en FPS</Link>
-                </div>
-              </div>
-              <Knot />
-            </div>
-          </div>
-          <div className="timeline mono hero-fade" aria-label="Chronologie du musée, de 2006 à 2046">
-            <span>2006</span>
-            <i aria-hidden="true" />
-            <a className="period" href="#frise">
-              Archives documentées
-            </a>
-            <i aria-hidden="true" />
-            <span>2026</span>
-            <i aria-hidden="true" />
-            <a className="period period-plain" href="#aile-2">
-              Futurs possibles
-            </a>
-            <i aria-hidden="true" />
-            <span>2046</span>
-          </div>
-        </section>
+        {/* ——— Hall : une variante par époque ——— */}
+        <EraHall />
 
         <div className="marquee" aria-hidden="true">
           <div className="marquee-track">
