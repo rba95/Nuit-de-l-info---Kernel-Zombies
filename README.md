@@ -6,14 +6,24 @@ Cette version réunit le site de Rayane (direction artistique, nœud de mémoire
 
 ## Lancer le musée
 
-Avec Node.js 20 ou plus récent :
+Avec Node.js 20 ou plus récent, un seul script installe les dépendances, compile le site et démarre le musée (avec l'API `/api/vitrines` et le serveur MCP `/mcp`) :
+
+- **Windows** : double-cliquez sur `start.bat` (ou lancez `start.bat` dans un terminal ; `start.bat dev` pour le mode développement, `start.bat rebuild` pour forcer une recompilation).
+- **macOS / Linux** :
 
 ```sh
-npm install
-npm run dev
+./start.sh        # installation + build + démarrage en production
+./start.sh dev    # installation + démarrage en mode développement
 ```
 
-Ouvrez **http://localhost:3000/**. Pour la version de production : `npm run build` puis `npm start`.
+Ou manuellement avec npm :
+
+```sh
+npm run setup     # installe les dépendances et compile le site
+npm start         # démarre le serveur sur http://localhost:3000/
+```
+
+Ouvrez **http://localhost:3000/** (ou changez de port avec `PORT=3001 ./start.sh`). Pour développer à chaud : `npm run dev`.
 
 ## Le parcours
 
