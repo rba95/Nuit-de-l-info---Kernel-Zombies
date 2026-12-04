@@ -1,3 +1,37 @@
+## Ajouter le MCP à ChatGPT ou Claude
+
+Le serveur MCP du projet est accessible à l’adresse :
+
+`https://nuit-de-l-info-kernel-zombies.vercel.app/mcp`
+
+### ChatGPT
+
+1. Ouvrir ChatGPT sur le Web et accéder à **Plugins**.
+2. Cliquer sur **+**, puis **Add custom MCP server**.
+3. Nommer la connexion, par exemple `Kernel Zombies`.
+4. Dans **Connection**, coller l’URL MCP ci-dessus.
+5. Choisir l’authentification proposée par ChatGPT, puis confirmer l’ajout.
+6. Dans une conversation, sélectionner le plugin et demander par exemple :  
+   `Appelle etat_jeux et indique quels mini-jeux sont disponibles.`
+
+La disponibilité des serveurs MCP personnalisés dépend du forfait et des autorisations de l’espace de travail. [Guide officiel ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+
+### Claude
+
+1. Ouvrir les **Settings** de Claude, puis **Connectors**.
+2. Choisir **Add custom connector**.
+3. Nommer la connexion `Kernel Zombies`.
+4. Coller l’URL MCP ci-dessus et terminer la configuration.
+5. Dans une conversation, activer le connecteur et demander par exemple :  
+   `Utilise etat_jeux pour vérifier l’état du casse-briques et du canon.`
+
+Claude doit pouvoir joindre le serveur via HTTPS. [Documentation officielle des connecteurs Claude](https://support.anthropic.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)
+
+### Vérifier la connexion
+
+Demander à l’assistant d’appeler `etat_jeux`. Une réponse avec l’état du navigateur et des jeux confirme que la connexion fonctionne. Si l’outil n’apparaît pas, vérifier que le connecteur est activé dans la conversation et que l’URL se termine bien par `/mcp`.
+
+
 # Contrôle distant des deux jeux
 
 ## Démonstration jury : de zéro à une partie pilotée par Kernel
