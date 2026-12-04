@@ -35,9 +35,13 @@ function json(request, response, status, data, headers) {
 
 async function readCatalogue() {
   const page = await readFile(join(__dirname, "public", "arcade", "index.html"), "utf8");
-  const block = page.match(/<script type="application\/json" id="catalogue">\s*([\s\S]*?)<\/script>/);
-  if (!block) throw new Error("Catalogue introuvable dans index.html");
-  return JSON.parse(block[1]);
+  const marker = '<script type="application/json" id="catalogue">';
+  const start = page.indexOf(marker);
+  if (start === -1) throw new Error("Catalogue introuvable dans index.html");
+  const from = start + marker.length;
+  const end = page.indexOf("</script>", from);
+  if (end === -1) throw new Error("Catalogue introuvable dans index.html");
+  return JSON.parse(page.slice(from, end).trim());
 }
 
 async function handle(request, response) {

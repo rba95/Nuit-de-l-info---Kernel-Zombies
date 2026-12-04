@@ -1121,4 +1121,4 @@ async function openMuseum() {
   }
   startMuseum(local);
 }
-openMuseum();
+void openMuseum();

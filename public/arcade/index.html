@@ -43,7 +43,7 @@
           </div>
           <figure class="sculpture" id="sculpture">
             <div class="sculpture-viewport">
-              <canvas id="noeud" aria-hidden="true"></canvas>
+              <canvas id="noeud" role="presentation"></canvas>
               <span class="scanner-label" aria-hidden="true"></span>
             </div>
             <figcaption class="mono">Hall · Le nœud de mémoire</figcaption>
@@ -97,9 +97,9 @@
         <div class="grid" id="vitrines"></div>
         <template id="carte-vitrine">
           <a class="card corners" href="#plan">
-            <canvas class="card-art" aria-hidden="true"></canvas>
+            <canvas class="card-art" role="presentation"></canvas>
             <time class="date"></time>
-            <div class="label"><small></small><h3></h3></div>
+            <div class="label"><small></small><h3>Vitrine</h3></div>
           </a>
         </template>
         <noscript>
@@ -194,7 +194,7 @@
             <p class="quiz-intro">Trois archives réelles. Saurez-vous retrouver leurs dates ?</p>
             <div id="epreuve" hidden>
               <p id="manche" class="mono"></p>
-              <h3 id="question" tabindex="-1"></h3>
+              <h3 id="question" tabindex="-1">Question</h3>
               <div id="reponses" role="group" aria-label="Années proposées"></div>
               <p id="verdict" role="status"></p>
               <button type="button" id="suite" class="button" hidden></button>
@@ -220,7 +220,7 @@
     </div>
     <div class="dialog-layout">
       <section id="stage" class="stage" aria-label="Animation de la vitrine">
-        <button type="button" id="glass" class="glass" aria-label="Rejouer la scène" aria-describedby="scene-caption"><canvas id="object" aria-hidden="true"></canvas></button>
+        <button type="button" id="glass" class="glass" aria-label="Rejouer la scène" aria-describedby="scene-caption"><canvas id="object" role="presentation"></canvas></button>
         <div class="scrubber">
           <label for="avancement" class="sr-only">Avancement de l’animation</label>
           <input type="range" id="avancement" min="0" max="100" value="0">
@@ -237,7 +237,7 @@
       </section>
       <div class="cartel" id="cartel">
         <p class="kicker" id="piece-meta"></p>
-        <h2 id="vitrine-titre" tabindex="-1"></h2>
+        <h2 id="vitrine-titre" tabindex="-1">Vitrine</h2>
         <p id="story"></p>
         <details id="piece-details">
           <summary id="piece-summary"></summary>

@@ -26,7 +26,7 @@ export default function PieceArt({ piece, className = "", credit = false }: { pi
   if (scene)
     return (
       <div className={`art art-scene ${className}`} style={{ ["--room" as string]: color }}>
-        <canvas ref={ref} aria-hidden="true" />
+        <canvas ref={ref} role="presentation" />
       </div>
     );
 

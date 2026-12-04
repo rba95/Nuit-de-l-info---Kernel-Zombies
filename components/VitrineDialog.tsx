@@ -195,7 +195,7 @@ export default function VitrineDialog() {
             {scene ? (
               <>
                 <button type="button" className="glass" onClick={() => play(0)} aria-label={`Rejouer · ${piece.vitrine!.geste}`}>
-                  <canvas ref={canvas} aria-hidden="true" />
+                  <canvas ref={canvas} role="presentation" />
                 </button>
                 <div className="scrubber">
                   <label htmlFor="avancement" className="sr-only">

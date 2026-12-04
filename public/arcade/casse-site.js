@@ -42,7 +42,15 @@
   ];
   const bonusLabels = { wide: "Grand angle · raquette élargie", multi: "Écho · multiballe !", slow: "Temps suspendu · 8 secondes" };
   const bonusColors = { wide: "#d7ff83", multi: "#c6acff", slow: "#91d5f5" };
-  const formatScore = (score) => String(Math.max(0, Math.floor(score))).padStart(6, "0").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const formatScore = (score) => {
+    const digits = String(Math.max(0, Math.floor(score))).padStart(6, "0");
+    let out = "";
+    for (let i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 === 0) out += " ";
+      out += digits[i];
+    }
+    return out;
+  };
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
   const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
   let game = null;

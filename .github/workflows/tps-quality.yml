@@ -2,9 +2,9 @@ name: "TPS CI/CD — Kaizen Quality Gate"
 
 on:
   push:
-    branches: ["main", "rayane"]
+    branches: ["main", "rayane", "feat/**"]
   pull_request:
-    branches: ["main", "rayane"]
+    branches: ["main", "rayane", "feat/**"]
 
 jobs:
   tps-inspection:
